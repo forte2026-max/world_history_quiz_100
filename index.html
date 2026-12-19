@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <title>세계사 마스터 30 (World History Crossword 30)</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -147,6 +149,16 @@
             <span id="header-cleared-count">0/30</span>
           </div>
 
+          <button
+            type="button"
+            onclick="openWrongNoteModal()"
+            class="relative flex items-center gap-1 rounded-xl border border-rose-400/50 bg-rose-950/70 px-2.5 py-1.5 text-xs font-extrabold text-rose-100 transition hover:bg-rose-900 active:scale-95"
+            title="오답노트 열기"
+          >
+            <span>📒 오답노트</span>
+            <span id="wrong-note-badge" class="hidden min-w-[18px] rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-white">0</span>
+          </button>
+
           <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200">
             <span>⏱</span>
             <span id="timer-display" class="tabular-nums">00:00</span>
@@ -264,6 +276,35 @@
       <p class="mt-1 text-xs font-semibold text-slate-600">틀렸거나 패스한 단어를 모두 맞혀야 레벨을 통과할 수 있습니다.</p>
 
       <div id="review-body" class="mt-4 rounded-2xl border border-amber-300 bg-white p-4 shadow-sm"></div>
+    </div>
+  </div>
+
+  <!-- Persistent Wrong Answer Notebook Modal (오답노트) -->
+  <div id="wrong-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4">
+    <div class="anim-fade-up flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-rose-400/60 bg-slate-900 text-white shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-5 py-4">
+        <div>
+          <h2 class="font-serif-kr text-lg font-black text-rose-300">📒 오답노트 (다시 풀기)</h2>
+          <p class="text-xs font-medium text-slate-400">틀리거나 패스한 문제가 자동 저장됩니다. 다시 맞히면 마스터 완료!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAllWrongNotes()"
+            class="rounded-xl border border-rose-500/40 bg-rose-950/80 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-900"
+          >
+            오답 전체 비우기
+          </button>
+          <button
+            type="button"
+            onclick="closeWrongNoteModal()"
+            class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+      <div id="wrong-note-list" class="custom-scroll space-y-3 overflow-y-auto p-4"></div>
     </div>
   </div>
 
@@ -938,12 +979,81 @@
     // 7. Persistence, State & Core Utilities (Verified Complete)
     // =========================================================================
     const STORAGE_KEY = 'world_history_master_30_v2';
+    const WRONG_NOTES_KEY = 'wh30_wrong_notes';
 
     let saved = {
       unlockedLevel: 1,
       currentRank: RANKS[0],
       clearedLevels: {} // { [levelNum]: { bestTime: number } }
     };
+
+    let wrongNotes = [];
+    try {
+      const wnRaw = localStorage.getItem(WRONG_NOTES_KEY);
+      if (wnRaw) {
+        const parsedWn = JSON.parse(wnRaw);
+        if (Array.isArray(parsedWn)) wrongNotes = parsedWn;
+      }
+    } catch (e) {}
+
+    function persistWrongNotes() {
+      try {
+        localStorage.setItem(WRONG_NOTES_KEY, JSON.stringify(wrongNotes));
+      } catch (e) {}
+      updateWrongNoteBadge();
+    }
+
+    function updateWrongNoteBadge() {
+      const badge = document.getElementById('wrong-note-badge');
+      if (!badge) return;
+      if (wrongNotes.length > 0) {
+        badge.textContent = wrongNotes.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.textContent = '0';
+        badge.classList.add('hidden');
+      }
+    }
+
+    function addWrongNote(word, levelNum, era) {
+      if (!word || !word.answer) return;
+      const key = normalize(word.answer);
+      if (!wrongNotes.some(n => normalize(n.answer) === key)) {
+        wrongNotes.unshift({
+          id: `${levelNum}_${key}`,
+          level: levelNum,
+          era: era || '',
+          answer: word.answer,
+          clue: word.clue,
+          explanation: word.explanation || ''
+        });
+        persistWrongNotes();
+      }
+    }
+
+    function buildMultipleChoices(correctAnswer) {
+      const pool = [];
+      const target = normalize(correctAnswer);
+      LEVELS.forEach(l => {
+        l.words.forEach(w => {
+          if (normalize(w.answer) !== target && !pool.includes(w.answer)) {
+            pool.push(w.answer);
+          }
+        });
+      });
+      // Shuffle pool and pick 3 distractors
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const options = [correctAnswer, ...pool.slice(0, 3)];
+      // Shuffle final 4 options
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      return options;
+    }
 
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -983,9 +1093,15 @@
       elapsedSeconds: 0,
       timerId: null,
       toastTimerId: null,
+      showChoices: false,
+      choiceOptions: [],
+      choiceWrongOption: null,
       reviewShowChoseong: false,
       reviewShowFirst: false,
-      reviewShowLast: false
+      reviewShowLast: false,
+      activeNoteQuizId: null,
+      activeNoteShowExp: {},
+      activeNoteChoices: {}
     };
 
     function formatTime(sec) {
@@ -1074,6 +1190,9 @@
       state.sparkleKeys = new Set();
       state.lastSolvedWord = null;
       state.wrongFlash = false;
+      state.showChoices = false;
+      state.choiceOptions = [];
+      state.choiceWrongOption = null;
       state.levelDone = false;
       state.elapsedSeconds = 0;
 
@@ -1096,6 +1215,9 @@
     function selectWord(wordId) {
       state.activeWordId = wordId;
       state.wrongFlash = false;
+      state.showChoices = false;
+      state.choiceOptions = [];
+      state.choiceWrongOption = null;
       renderActiveClueCard();
       renderGrid();
       renderClueLists();
@@ -1104,14 +1226,45 @@
     }
 
     function onCellClick(r, c) {
-      const cell = state.board.cellMap[`${r},${c}`];
-      if (!cell) return;
+      const cell = state.board && state.board.cellMap ? state.board.cellMap[`${r},${c}`] : null;
+      if (!cell || !cell.wordIds || cell.wordIds.length === 0) return;
       if (cell.wordIds.length === 1) {
         selectWord(cell.wordIds[0]);
       } else {
         const idx = cell.wordIds.indexOf(state.activeWordId);
         const nextId = idx === -1 ? cell.wordIds[0] : cell.wordIds[(idx + 1) % cell.wordIds.length];
         selectWord(nextId);
+      }
+    }
+
+    function toggleMultipleChoices() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      state.showChoices = !state.showChoices;
+      state.choiceWrongOption = null;
+      if (state.showChoices) {
+        state.choiceOptions = buildMultipleChoices(word.answer);
+      }
+      renderActiveClueCard();
+    }
+
+    function selectMultipleChoiceOption(selectedAnswer) {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      const levelData = LEVELS.find(l => l.level === state.currentLevel);
+      if (normalize(selectedAnswer) === normalize(word.answer)) {
+        state.wrongFlash = false;
+        state.showChoices = false;
+        state.choiceWrongOption = null;
+        markWordSolved(word);
+      } else {
+        state.wrongFlash = true;
+        state.choiceWrongOption = selectedAnswer;
+        playWrongThud();
+        addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
+        showToast('오답입니다! 오답노트에 저장되었으니 다른 보기를 골라 보세요.', 'error');
+        renderActiveClueCard();
+        renderClueLists();
       }
     }
 
@@ -1156,15 +1309,20 @@
       if (input) input.focus();
     }
 
-    // Skip / Pass (오답 처리)
+    // Skip / Pass (건너뛰기 -> 오답노트 저장 후 다음 문제로 막힘 없이 진행)
     function passActiveWord() {
       const word = getActiveWord();
       if (state.solvedIds.has(word.id)) return;
+      const levelData = LEVELS.find(l => l.level === state.currentLevel);
+      addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
       state.passedIds.add(word.id);
-      if (!state.wrongQueue.includes(word.id)) {
-        state.wrongQueue.push(word.id);
-      }
-      showToast(`'${word.num}번' 단어를 패스했습니다. 오답 복습 라운드에서 다시 출제됩니다.`, 'info');
+      getWordCellKeys(word).forEach((ck, i) => {
+        state.revealedLetters[ck] = word.chars[i];
+      });
+      state.lastSolvedWord = word;
+      state.showChoices = false;
+      state.choiceWrongOption = null;
+      showToast(`'${word.answer}'을(를) 오답노트에 저장하고 넘어갑니다.`, 'info');
       advanceOrFinishBoard();
     }
 
@@ -1178,16 +1336,20 @@
       }
 
       const word = getActiveWord();
+      const levelData = LEVELS.find(l => l.level === state.currentLevel);
       if (val === normalize(word.answer)) {
         state.wrongFlash = false;
+        state.showChoices = false;
+        state.choiceWrongOption = null;
         markWordSolved(word);
       } else {
         state.wrongFlash = true;
         playWrongThud();
+        addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
         if (!state.wrongQueue.includes(word.id)) {
           state.wrongQueue.push(word.id);
         }
-        showToast('아쉽습니다! 오답 복습 목록에 추가되었습니다. 힌트를 확인해 보세요.', 'error');
+        showToast('아쉽습니다! 오답노트에 저장되었습니다. 보기 고르기나 힌트를 활용해 보세요.', 'error');
         renderActiveClueCard();
         renderClueLists();
         const fresh = document.getElementById('clue-input');
@@ -1221,21 +1383,194 @@
       const allHandled = state.board.words.every(w => state.solvedIds.has(w.id) || state.passedIds.has(w.id));
       if (allHandled) {
         renderAll();
-        if (state.wrongQueue.length > 0) {
-          // Remove any word that was eventually solved directly on the board
-          state.wrongQueue = state.wrongQueue.filter(id => !state.solvedIds.has(id));
-        }
-        if (state.wrongQueue.length > 0) {
-          openReviewModal();
-        } else {
-          completeLevel();
-        }
+        completeLevel();
         return;
       }
 
       const nextUnhandled = state.board.words.find(w => !state.solvedIds.has(w.id) && !state.passedIds.has(w.id));
       if (nextUnhandled) state.activeWordId = nextUnhandled.id;
       renderAll();
+    }
+
+    // =========================================================================
+    // 9.5. Persistent Wrong Answer Notebook Modal Logic (오답노트)
+    // =========================================================================
+    function openWrongNoteModal() {
+      renderWrongNoteList();
+      const modal = document.getElementById('wrong-note-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWrongNoteModal() {
+      state.activeNoteQuizId = null;
+      const modal = document.getElementById('wrong-note-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearAllWrongNotes() {
+      if (wrongNotes.length === 0) return;
+      wrongNotes = [];
+      state.activeNoteQuizId = null;
+      state.activeNoteChoices = {};
+      state.activeNoteShowExp = {};
+      persistWrongNotes();
+      renderWrongNoteList();
+      showToast('오답노트를 모두 비웠습니다.', 'info');
+    }
+
+    function toggleNoteExplanation(noteId) {
+      state.activeNoteShowExp[noteId] = !state.activeNoteShowExp[noteId];
+      renderWrongNoteList();
+    }
+
+    function startNoteRetry(noteId) {
+      const note = wrongNotes.find(n => n.id === noteId);
+      if (!note) return;
+      if (state.activeNoteQuizId === noteId) {
+        state.activeNoteQuizId = null;
+      } else {
+        state.activeNoteQuizId = noteId;
+        state.activeNoteChoices[noteId] = buildMultipleChoices(note.answer);
+      }
+      renderWrongNoteList();
+      const input = document.getElementById(`note-input-${noteId}`);
+      if (input) input.focus();
+    }
+
+    function solveNoteCorrectly(noteId, answerText) {
+      wrongNotes = wrongNotes.filter(n => n.id !== noteId);
+      state.activeNoteQuizId = null;
+      delete state.activeNoteChoices[noteId];
+      delete state.activeNoteShowExp[noteId];
+      persistWrongNotes();
+      playTrumpetFanfare(false);
+      burstConfetti();
+      triggerFloatingAnswer(answerText);
+      showToast(`✨ '${answerText}' 마스터 완료! 오답노트에서 제거되었습니다.`, 'info');
+      renderWrongNoteList();
+    }
+
+    function submitNoteTextAnswer(noteId) {
+      const note = wrongNotes.find(n => n.id === noteId);
+      const input = document.getElementById(`note-input-${noteId}`);
+      if (!note || !input) return;
+      const val = normalize(input.value);
+      if (!val) {
+        input.focus();
+        return;
+      }
+      if (val === normalize(note.answer)) {
+        solveNoteCorrectly(noteId, note.answer);
+      } else {
+        playWrongThud();
+        input.classList.add('anim-shake');
+        setTimeout(() => input.classList.remove('anim-shake'), 380);
+        showToast('정답이 아닙니다. 아래 4지선다 보기를 선택해 보세요.', 'error');
+        input.focus();
+        input.select();
+      }
+    }
+
+    function submitNoteChoiceAnswer(noteId, picked) {
+      const note = wrongNotes.find(n => n.id === noteId);
+      if (!note) return;
+      if (normalize(picked) === normalize(note.answer)) {
+        solveNoteCorrectly(noteId, note.answer);
+      } else {
+        playWrongThud();
+        showToast('오답입니다. 다시 골라 보세요!', 'error');
+      }
+    }
+
+    function renderWrongNoteList() {
+      const listEl = document.getElementById('wrong-note-list');
+      if (!listEl) return;
+      if (wrongNotes.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-8 text-center">
+            <div class="text-3xl">🎉</div>
+            <p class="mt-2 text-sm font-extrabold text-amber-300">오답노트가 비어 있습니다!</p>
+            <p class="mt-1 text-xs text-slate-400">틀리거나 패스한 문제가 생기면 이곳에 자동으로 모입니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = wrongNotes.map(n => {
+        const showExp = !!state.activeNoteShowExp[n.id];
+        const isRetrying = state.activeNoteQuizId === n.id;
+        const choices = state.activeNoteChoices[n.id] || [];
+        return `
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/85 p-4 shadow-md">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">Lv.${n.level}</span>
+                <span class="rounded-full bg-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-200">${n.era}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="toggleNoteExplanation('${n.id}')"
+                  class="rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-900"
+                >
+                  ${showExp ? '해설 숨기기' : '해설 보기'}
+                </button>
+                <button
+                  type="button"
+                  onclick="startNoteRetry('${n.id}')"
+                  class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-400"
+                >
+                  ${isRetrying ? '닫기' : '다시 풀기'}
+                </button>
+              </div>
+            </div>
+            <p class="text-sm font-bold leading-relaxed text-white">${n.clue}</p>
+
+            ${showExp ? `
+              <div class="mt-2.5 rounded-xl border border-emerald-500/30 bg-emerald-950/50 p-2.5 text-xs text-emerald-100">
+                <div class="font-extrabold text-amber-300">정답: ${n.answer}</div>
+                <p class="mt-0.5 leading-relaxed">${n.explanation}</p>
+              </div>
+            ` : ''}
+
+            ${isRetrying ? `
+              <div class="mt-3 rounded-xl border border-amber-400/50 bg-slate-900/90 p-3">
+                <div class="flex gap-2">
+                  <input
+                    id="note-input-${n.id}"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="직접 입력 (${Array.from(n.answer).length}글자)"
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitNoteTextAnswer('${n.id}'); }"
+                    class="flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onclick="submitNoteTextAnswer('${n.id}')"
+                    class="rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
+                  >
+                    확인
+                  </button>
+                </div>
+                <div class="mt-2.5 text-[11px] font-bold text-slate-400">또는 보기 고르기 (4지선다):</div>
+                <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+                  ${choices.map(opt => `
+                    <button
+                      type="button"
+                      onclick="submitNoteChoiceAnswer('${n.id}', '${opt.replace(/'/g, "\\'")}')"
+                      class="rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-extrabold text-amber-200 transition hover:border-amber-400 hover:bg-slate-700 active:scale-95"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -1599,6 +1934,13 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                onclick="toggleMultipleChoices()"
+                class="rounded-lg border border-sky-400 bg-sky-50 px-3 py-1.5 text-xs font-extrabold text-sky-900 transition hover:bg-sky-100"
+              >
+                ${state.showChoices ? '📝 보기 닫기' : '📝 보기 고르기'}
+              </button>
+              <button
+                type="button"
                 onclick="useChoseongHint()"
                 ${usedChoseong ? 'disabled' : ''}
                 class="rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-900 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-55"
@@ -1627,9 +1969,33 @@
               onclick="passActiveWord()"
               class="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
             >
-              패스(오답 처리)
+              패스(건너뛰기)
             </button>
           </div>
+
+          ${state.showChoices && state.choiceOptions.length > 0 ? `
+            <div class="mt-3 rounded-xl border border-sky-300 bg-sky-50/70 p-3">
+              <div class="mb-2 text-xs font-extrabold text-sky-900">📝 아래 4개의 보기 중 정답을 고르세요:</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${state.choiceOptions.map(opt => {
+                  const isWrongPick = state.choiceWrongOption === opt;
+                  return `
+                    <button
+                      type="button"
+                      onclick="selectMultipleChoiceOption('${opt.replace(/'/g, "\\'")}')"
+                      class="rounded-xl border-2 px-3 py-2.5 text-sm font-black shadow-2xs transition active:scale-95 ${
+                        isWrongPick
+                          ? 'anim-shake border-rose-400 bg-rose-100 text-rose-800'
+                          : 'border-sky-300 bg-white text-slate-900 hover:border-amber-400 hover:bg-amber-50'
+                      }"
+                    >
+                      ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
         ` : `
           <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-900">
             ✨ 정답 확인 완료: <span class="font-black">${word.answer}</span>
@@ -1715,6 +2081,7 @@
 
     // Boot
     updateSoundButton();
+    updateWrongNoteBadge();
     loadLevel(Math.min(saved.unlockedLevel, LEVELS.length));
   </script>
 </body>
