@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>세계사 마스터 30 (World History Crossword 30)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%, #020617 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    /* Warm Parchment Card */
+    .parchment-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #f8f1df 100%);
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    /* Sparkle / Shimmer effect on solved crossword cells */
+    @keyframes cellSparkle {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); background-color: #fef08a; }
+      45% { transform: scale(1.1); box-shadow: 0 0 18px 4px rgba(251, 191, 36, 0.75); background-color: #fde047; }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); background-color: #ecfdf5; }
+    }
+    .anim-cell-sparkle {
+      animation: cellSparkle 0.75s ease-out forwards;
+      z-index: 10;
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); opacity: 0; }
+      30% { opacity: 0.9; }
+      100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
+    }
+    .anim-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.55), rgba(255, 255, 255, 0.8), transparent);
+      animation: shimmerSweep 0.75s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-shake {
+      animation: shakeWrong 0.35s ease-in-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-50 h-full w-full"></canvas>
+
+  <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-5">
+    <!-- Top Header -->
+    <header class="mb-3 rounded-2xl border border-amber-400/30 bg-slate-900/90 px-4 py-3 text-white shadow-lg backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-300/40 bg-gradient-to-br from-amber-400 to-amber-600 text-xl font-black text-slate-950 shadow-sm">
+            史
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-serif-kr text-base font-black tracking-tight text-amber-300 sm:text-lg">세계사 마스터 30</h1>
+              <span id="header-rank-badge" class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-200">
+                견습 기록관
+              </span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-400">가로·세로 교차 퍼즐 · 중2~고2 세계사 핵심</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Level Select Button -->
+          <button
+            type="button"
+            onclick="openLevelModal()"
+            class="flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95"
+          >
+            <span>Lv.<span id="header-level-num">1</span></span>
+            <span>▾ 레벨 선택</span>
+          </button>
+
+          <!-- Cleared Stars -->
+          <div class="flex items-center gap-1 rounded-xl border border-amber-300/30 bg-slate-800/80 px-2.5 py-1.5 text-xs font-extrabold text-amber-300">
+            <span>⭐</span>
+            <span id="header-cleared-count">0/30</span>
+          </div>
+
+          <!-- Timer -->
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-bold text-slate-200">
+            <span>⏱</span>
+            <span id="timer-display" class="tabular-nums">00:00</span>
+          </div>
+
+          <!-- Reset Current Level -->
+          <button
+            type="button"
+            onclick="resetCurrentLevel()"
+            class="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-slate-700 active:scale-95"
+            title="현재 레벨 다시 풀기"
+          >
+            ↻
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Era Banner & Level Progress Strip -->
+    <section class="mb-3 overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900 shadow-lg">
+      <div id="era-banner" class="relative h-24 w-full overflow-hidden sm:h-28"></div>
+      <div class="px-4 py-2.5">
+        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
+          <div class="flex items-center gap-2">
+            <span id="mode-badge" class="rounded-md bg-indigo-500/30 px-2 py-0.5 text-[11px] font-extrabold text-indigo-200">퍼즐 라운드</span>
+            <span id="level-era-label" class="text-amber-300">고대 문명</span>
+          </div>
+          <span id="progress-text" class="text-amber-200">0 / 3 해결</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Review Mode Alert -->
+    <div id="review-alert" class="mb-3 hidden rounded-2xl border border-rose-400/50 bg-rose-950/80 px-4 py-2.5 text-xs font-extrabold text-rose-200 shadow-md">
+      🔄 오답 복습 라운드 — 틀렸거나 패스한 단어를 모두 맞혀야 다음 레벨로 승진합니다!
+    </div>
+
+    <!-- Active Clue Input Bar -->
+    <section id="active-clue-bar" class="parchment-card relative mb-4 overflow-hidden rounded-2xl border-2 border-amber-400 p-4"></section>
+
+    <!-- Main Layout: Crossword Grid + Clue Lists -->
+    <main class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- Crossword Grid Area -->
+      <section class="lg:col-span-7">
+        <div class="parchment-card rounded-2xl border border-amber-500/40 p-3 sm:p-5">
+          <div class="custom-scroll overflow-x-auto pb-1">
+            <div id="crossword-grid" class="mx-auto grid gap-1.5" style="min-width: 240px;"></div>
+          </div>
+        </div>
+        <p class="mt-2 text-center text-[11px] font-medium text-slate-400">
+          칸을 터치하면 해당 방향 단어가 선택됩니다. 교차 칸을 다시 누르면 가로/세로가 전환됩니다.
+        </p>
+
+        <!-- Instant Solved Explanation Toast -->
+        <div id="explanation-toast" class="mt-3 hidden rounded-2xl border border-emerald-400/40 bg-emerald-950/90 p-3.5 text-emerald-100 shadow-md"></div>
+      </section>
+
+      <!-- Across / Down Clue Lists -->
+      <aside class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-white shadow-md">
+          <h3 class="mb-2 flex items-center justify-between text-xs font-extrabold">
+            <span class="flex items-center gap-1.5 text-amber-300">
+              <span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+              가로 열쇠 (Across)
+            </span>
+            <span id="across-count" class="text-[11px] font-bold text-slate-400">0</span>
+          </h3>
+          <div id="clues-across" class="custom-scroll max-h-60 space-y-1.5 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-white shadow-md">
+          <h3 class="mb-2 flex items-center justify-between text-xs font-extrabold">
+            <span class="flex items-center gap-1.5 text-sky-300">
+              <span class="inline-block h-2.5 w-2.5 rounded-full bg-sky-400"></span>
+              세로 열쇠 (Down)
+            </span>
+            <span id="down-count" class="text-[11px] font-bold text-slate-400">0</span>
+          </h3>
+          <div id="clues-down" class="custom-scroll max-h-60 space-y-1.5 overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-[11px] font-medium text-slate-400">
+      모든 레벨 해금·직위·완료 기록·최고 시간은 현재 기기 브라우저(localStorage)에 자동 저장됩니다.
+    </footer>
+  </div>
+
+  <!-- 30-Level Select Modal -->
+  <div id="level-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-4">
+    <div class="anim-fade-up flex max-h-[88vh] w-full max-w-3xl flex-col rounded-3xl border border-amber-400/40 bg-slate-900 text-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 px-5 py-4">
+        <div>
+          <h2 class="font-serif-kr text-lg font-black text-amber-300">30레벨 세계사 여정</h2>
+          <p class="text-xs font-medium text-slate-400">이전 레벨을 통과하면 새로운 직위와 함께 다음 레벨이 열립니다.</p>
+        </div>
+        <button type="button" onclick="closeLevelModal()" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700">
+          닫기
+        </button>
+      </div>
+      <div id="level-grid" class="custom-scroll grid grid-cols-2 gap-2 overflow-y-auto p-4 sm:grid-cols-3 lg:grid-cols-5"></div>
+    </div>
+  </div>
+
+  <!-- Level Clear & Rank Promotion Modal -->
+  <div id="promotion-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm">
+    <div class="anim-fade-up parchment-card flex max-h-[88vh] w-full max-w-md flex-col rounded-3xl border-2 border-amber-400 p-5 text-center shadow-2xl">
+      <div class="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-3xl shadow-md">
+        👑
+      </div>
+      <div id="promo-level-label" class="text-xs font-extrabold text-amber-800">Lv.1 통과!</div>
+      <h2 class="font-serif-kr mt-0.5 text-2xl font-black text-slate-900">직위 승진!</h2>
+      <div class="my-3 rounded-2xl border border-amber-300 bg-amber-50 p-3">
+        <div class="text-[11px] font-bold text-amber-700">획득한 새로운 직위</div>
+        <div id="promo-rank-title" class="font-serif-kr mt-0.5 text-xl font-black text-slate-900">견습 기록관</div>
+        <div id="promo-time-text" class="mt-1 text-[11px] font-bold text-slate-500">소요 시간 00:00</div>
+      </div>
+      <div id="promo-summary-list" class="custom-scroll mb-4 space-y-1.5 overflow-y-auto rounded-2xl bg-white/80 p-2.5 text-left"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closePromotionModal()" class="flex-1 rounded-xl border border-slate-300 bg-slate-100 py-3 text-xs font-extrabold text-slate-700 hover:bg-slate-200">
+          퍼즐 보기
+        </button>
+        <button
+          id="promo-next-btn"
+          type="button"
+          onclick="goNextLevel()"
+          class="flex-1 rounded-xl bg-slate-900 py-3 text-xs font-extrabold text-amber-300 shadow-md transition hover:bg-slate-800 active:scale-95"
+        >
+          다음 레벨로 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 30 Unique Historical Rank Titles (Lv.1 ~ Lv.30)
+    // =========================================================================
+    const RANKS = [
+      '견습 기록관', '점토판 필사생', '파피루스 수습생', '신전 문헌지기', '도서관 서기',
+      '아고라 청중', '폴리스 기록원', '원로원 서기관', '실크로드 행상', '고대 탐험가',
+      '바그다드 학도', '연대기 편수관', '수도원 필사장', '십자군 기록관', '왕실 학자',
+      '인문주의 문인', '대항해 항법사', '신대륙 지도제작가', '계몽 사상가', '시대 편찬관',
+      '시민혁명 논객', '산업혁명 발명가', '근대 외교관', '제국사 연구원', '세계사 박사',
+      '평화 회의 기록장', '현대사 석학', '문명사 총감', '인류사 수호자', '세계사 대현자'
+    ];
+
+    // =========================================================================
+    // 2. Era-Matched Offline-Safe Inline SVG Banners
+    // =========================================================================
+    function getEraBannerSVG(era) {
+      const e = era || '';
+      if (e.includes('고대 문명') || e.includes('중국 고대')) {
+        return {
+          bg: 'bg-gradient-to-br from-amber-900 via-yellow-800 to-stone-900',
+          caption: '고대 문명의 여명 · 피라미드와 지구라트',
+          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+            <circle cx="480" cy="34" r="20" fill="#fcd34d" opacity="0.85"/>
+            <polygon points="80,120 175,30 270,120" fill="#d97706" opacity="0.85"/>
+            <polygon points="175,30 270,120 205,120" fill="#92400e" opacity="0.7"/>
+            <polygon points="220,120 305,46 390,120" fill="#f59e0b" opacity="0.8"/>
+            <rect x="0" y="106" width="600" height="16" fill="#451a03" opacity="0.85"/>
+          </svg>`
+        };
+      }
+      if (e.includes('그리스') || e.includes('로마')) {
+        return {
+          bg: 'bg-gradient-to-br from-sky-900 via-indigo-900 to-slate-900',
+          caption: '지중해 고전 세계 · 파르테논과 콜로세움',
+          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+            <circle cx="110" cy="32" r="18" fill="#fde68a" opacity="0.8"/>
+            <polygon points="170,48 300,14 430,48" fill="#e2e8f0" opacity="0.9"/>
+            <rect x="185" y="48" width="230" height="8" fill="#cbd5e1"/>
+            <rect x="195" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
+            <rect x="243" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
+            <rect x="292" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
+            <rect x="340" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
+            <rect x="388" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
+            <rect x="170" y="108" width="260" height="14" fill="#94a3b8"/>
+          </svg>`
+        };
+      }
+      if (e.includes('이슬람') || e.includes('중세') || e.includes('동아시아')) {
+        return {
+          bg: 'bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900',
+          caption: '중세·이슬람·동아시아의 교류와 번영',
+          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+            <circle cx="490" cy="30" r="16" fill="#fef08a" opacity="0.85"/>
+            <path d="M210,112 Q300,6 390,112 Z" fill="#10b981" opacity="0.65"/>
+            <rect x="160" y="42" width="14" height="70" fill="#a7f3d0" opacity="0.55"/>
+            <rect x="426" y="42" width="14" height="70" fill="#a7f3d0" opacity="0.55"/>
+            <rect x="0" y="106" width="600" height="16" fill="#064e3b" opacity="0.9"/>
+          </svg>`
+        };
+      }
+      if (e.includes('르네상스') || e.includes('대항해') || e.includes('종교')) {
+        return {
+          bg: 'bg-gradient-to-br from-purple-950 via-indigo-900 to-slate-900',
+          caption: '르네상스와 대항해 시대 · 새로운 지평선',
+          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+            <circle cx="300" cy="40" r="22" fill="#fbbf24" opacity="0.8"/>
+            <path d="M215,92 Q300,115 385,92 L365,108 L235,108 Z" fill="#b45309"/>
+            <rect x="295" y="34" width="6" height="60" fill="#fde68a"/>
+            <polygon points="301,38 352,74 301,78" fill="#fef3c7" opacity="0.9"/>
+            <path d="M0,104 Q150,94 300,104 T600,104 L600,120 L0,120 Z" fill="#1e1b4b"/>
+          </svg>`
+        };
+      }
+      if (e.includes('시민') || e.includes('산업')) {
+        return {
+          bg: 'bg-gradient-to-br from-slate-800 via-zinc-800 to-stone-900',
+          caption: '시민 혁명과 산업 혁명 · 근대의 대전환',
+          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+            <circle cx="150" cy="60" r="28" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="10 6" opacity="0.75"/>
+            <circle cx="205" cy="84" r="18" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="7 5" opacity="0.75"/>
+            <rect x="340" y="54" width="160" height="60" fill="#475569"/>
+            <rect x="360" y="24" width="20" height="36" fill="#64748b"/>
+            <rect x="410" y="16" width="20" height="44" fill="#64748b"/>
+            <rect x="0" y="106" width="600" height="16" fill="#0f172a"/>
+          </svg>`
+        };
+      }
+      return {
+        bg: 'bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950',
+        caption: '제국주의 · 세계대전 · 현대 세계의 평화',
+        svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
+          <circle cx="300" cy="66" r="44" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
+          <ellipse cx="300" cy="66" rx="22" ry="44" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.4"/>
+          <line x1="256" y1="66" x2="344" y2="66" stroke="#38bdf8" stroke-width="2" opacity="0.4"/>
+          <circle cx="300" cy="66" r="7" fill="#fbbf24" opacity="0.9"/>
+          <rect x="0" y="108" width="600" height="14" fill="#020617"/>
+        </svg>`
+      };
+    }
+
+    // =========================================================================
+    // 3. 30 Levels (90 Verified 중2~고2 World History Terms; Scalable to 500)
+    //    To expand up to 500 items, append words inside any level's `words` array.
+    // =========================================================================
+    const LEVELS = [
+      { level: 1, title: '메소포타미아 문명', era: '고대 문명', words: [
+        { answer: '메소포타미아', clue: '티그리스강과 유프라테스강 사이에서 발달한 세계 최초의 문명입니다.', explain: '개방적 지형으로 잦은 이민족 침입이 있었고 현세적 문화가 발달했습니다.' },
+        { answer: '쐐기문자', clue: '수메르인들이 점토판에 갈대 펜으로 새겨 만든 문자입니다.', explain: '인류 최초의 문자 체계 중 하나로 기록 문화의 시초입니다.' },
+        { answer: '함무라비법전', clue: '바빌로니아 왕국이 편찬한 "눈에는 눈, 이에는 이" 보복주의 법전입니다.', explain: '신분에 따라 형벌이 다르게 적용된 고대 성문 법전입니다.' }
+      ]},
+      { level: 2, title: '이집트·인도 문명', era: '고대 문명', words: [
+        { answer: '태양력', clue: '이집트인들이 나일강의 범람을 예측하며 만든 달력입니다.', explain: '1년을 365일로 계산한 태양력은 현대 달력의 기원이 되었습니다.' },
+        { answer: '파피루스', clue: '이집트에서 갈대 줄기를 얇게 펴서 만든 종이 재료입니다.', explain: '사자의 서 등 다양한 기록물을 남기는 데 사용되었습니다.' },
+        { answer: '카스트제', clue: '고대 인도의 아리아인이 원주민을 지배하며 만든 신분 제도입니다.', explain: '브라만·크샤트리아·바이샤·수드라의 4계급으로 구성되었습니다.' }
+      ]},
+      { level: 3, title: '중국 상·주 시대', era: '중국 고대', words: [
+        { answer: '갑골문자', clue: '상(은)나라에서 점을 치고 거북 등껍질이나 소 뼈에 새긴 문자입니다.', explain: '오늘날 한자의 기원이 된 상형 문자입니다.' },
+        { answer: '봉건제', clue: '주나라가 넓은 영토를 다스리기 위해 시행한 혈연 중심 지방 통치 제도입니다.', explain: '왕족과 공신을 제후로 삼아 지방을 다스리게 했습니다.' },
+        { answer: '제자백가', clue: '춘추 전국 시대에 혼란을 극복하기 위해 등장한 다양한 사상가들입니다.', explain: '유가·법가·도가·묵가 등이 대표적입니다.' }
+      ]},
+      { level: 4, title: '진·한 통일 제국', era: '중국 고대', words: [
+        { answer: '진시황', clue: '중국을 최초로 통일하고 화폐·문자·도량형을 통일한 황제입니다.', explain: '법가 사상을 바탕으로 군현제를 전국에 실시했습니다.' },
+        { answer: '만리장성', clue: '진시황이 흉노의 침입을 막기 위해 북방에 연결해 쌓은 거대한 성벽입니다.', explain: '북방 유목 민족을 방어하는 거대한 군사 방어선입니다.' },
+        { answer: '비단길', clue: '한 무제가 장건을 서역에 파견하며 개척된 동서 육상 무역로입니다.', explain: '동아시아의 비단이 서아시아와 로마까지 전해졌습니다.' }
+      ]},
+      { level: 5, title: '고대 그리스', era: '그리스·로마', words: [
+        { answer: '폴리스', clue: '고대 그리스에 형성된 아테네·스파르타 같은 도시 국가를 뜻합니다.', explain: '아크로폴리스와 광장 아고라를 중심으로 발달했습니다.' },
+        { answer: '페리클레스', clue: '아테네의 직접 민주 정치를 전성기로 이끈 정치가입니다.', explain: '민회의 권한을 강화하고 공직 수당제를 실시했습니다.' },
+        { answer: '도편추방제', clue: '아테네에서 참주의 출현을 막기 위해 도편에 이름을 적어 추방한 제도입니다.', explain: '클레이스테네스가 민주 정치를 지키기 위해 도입했습니다.' }
+      ]},
+      { level: 6, title: '헬레니즘 세계', era: '그리스·로마', words: [
+        { answer: '알렉산드로스', clue: '동방 원정으로 페르시아를 정복하고 대제국을 건설한 마케도니아의 왕입니다.', explain: '그리스와 오리엔트 문화를 융합한 헬레니즘 문화를 열었습니다.' },
+        { answer: '헬레니즘', clue: '그리스 문화와 오리엔트 문화가 융합되어 나타난 세계 시민적 문화입니다.', explain: '라오콘 군상 등 사실적이고 역동적인 예술이 발달했습니다.' },
+        { answer: '스토아학파', clue: '헬레니즘 시대에 금욕과 이성을 강조하며 내면의 평화를 추구한 철학입니다.', explain: '로마 제국의 통치 이념 형성에도 큰 영향을 미쳤습니다.' }
+      ]},
+      { level: 7, title: '로마 공화정과 제정', era: '그리스·로마', words: [
+        { answer: '포에니전쟁', clue: '카르타고와 로마가 지중해 해상 패권을 두고 벌인 전쟁입니다.', explain: '로마가 승리하며 지중해의 패권을 장악했습니다.' },
+        { answer: '카이사르', clue: '로마 공화정 말기 종신 독재관이 되었다가 원로원 세력에게 암살된 인물입니다.', explain: '갈리아 원정으로 명성을 얻고 율리우스력을 제정했습니다.' },
+        { answer: '콜로세움', clue: '로마 제정 시대에 세워진 거대한 원형 경기장입니다.', explain: '검투사 경기 등 시민들의 오락 행사가 열렸던 건축물입니다.' }
+      ]},
+      { level: 8, title: '로마의 법과 종교', era: '그리스·로마', words: [
+        { answer: '콘스탄티누스', clue: '로마에서 313년 크리스트교를 공인한 황제입니다.', explain: '밀라노 칙령을 반포하고 콘스탄티노폴리스로 천도했습니다.' },
+        { answer: '유스티니아누스법전', clue: '동로마 제국의 전성기를 이끈 황제가 편찬한 대규모 법전입니다.', explain: '근대 유럽 법전의 기초가 된 중요한 법전입니다.' },
+        { answer: '성소피아대성당', clue: '비잔티움 양식을 대표하는 콘스탄티노폴리스의 대성당입니다.', explain: '거대한 돔과 화려한 모자이크가 특징입니다.' }
+      ]},
+      { level: 9, title: '이슬람 세계의 성립', era: '이슬람·중세', words: [
+        { answer: '무함마드', clue: '7세기 아라비아반도에서 이슬람교를 창시한 예언자입니다.', explain: '유일신 알라를 믿으며 평등과 구제를 강조했습니다.' },
+        { answer: '쿠란', clue: '이슬람교의 경전으로 아랍어 사용과 공동체 결속을 이끌었습니다.', explain: '무함마드가 알라로부터 받은 계시를 기록한 책입니다.' },
+        { answer: '헤지라', clue: '622년 무함마드가 메카에서 메디나로 이주한 사건으로 이슬람력의 원년입니다.', explain: '이슬람 공동체(움마)가 본격적으로 형성된 전환점입니다.' }
+      ]},
+      { level: 10, title: '이슬람 제국과 문화', era: '이슬람·중세', words: [
+        { answer: '아바스왕조', clue: '바그다드를 수도로 삼아 ‘지혜의 집’을 세우고 전성기를 누린 왕조입니다.', explain: '탈라스 전투 승리 후 제지법을 서양에 전파했습니다.' },
+        { answer: '모스크', clue: '이슬람교에서 예배를 드리는 사원을 가리키는 말입니다.', explain: '우상 숭배를 금지해 기하학적 아라베스크 무늬로 장식했습니다.' },
+        { answer: '탈라스전투', clue: '당나라와 아바스 왕조가 중앙아시아 패권을 두고 맞붙은 전투입니다.', explain: '중국의 제지법이 이슬람 세계로 전래되는 계기가 되었습니다.' }
+      ]},
+      { level: 11, title: '중세 유럽과 봉건제', era: '이슬람·중세', words: [
+        { answer: '봉건제', clue: '서유럽에서 주군과 봉신 사이의 쌍무적 계약에 바탕을 둔 제도입니다.', explain: '토지(봉토)를 매개로 한 주종 관계와 장원제가 결합했습니다.' },
+        { answer: '장원', clue: '중세 서유럽의 자급자족적 농촌 경제 공동체입니다.', explain: '영주의 성, 교회, 농노의 경작지로 구성되었습니다.' },
+        { answer: '카롤루스대제', clue: '800년 교황으로부터 서로마 황제의 관을 받은 프랑크 왕국의 군주입니다.', explain: '카롤루스 르네상스를 일으키며 서유럽 문화의 기틀을 마련했습니다.' }
+      ]},
+      { level: 12, title: '십자군 전쟁과 중세 변화', era: '이슬람·중세', words: [
+        { answer: '십자군전쟁', clue: '성지 예루살렘 회복을 위해 교황 우르바누스 2세가 주도한 전쟁입니다.', explain: '교황권이 약화되고 동방 무역이 활발해졌습니다.' },
+        { answer: '길드', clue: '중세 유럽 도시에서 상인이나 수공업자들이 만든 동업 조합입니다.', explain: '회원들의 이익을 보호하고 도시 자치 발전에 기여했습니다.' },
+        { answer: '스콜라철학', clue: '중세 유럽에서 신앙과 이성의 조화를 추구한 대표적 철학입니다.', explain: '토마스 아퀴나스의 『신학대전』으로 집대성되었습니다.' }
+      ]},
+      { level: 13, title: '동아시아 중세 (수·당)', era: '동아시아 중세', words: [
+        { answer: '대운하', clue: '수나라가 화북과 강남의 물자를 연결하기 위해 건설한 거대한 물길입니다.', explain: '중국 남북의 경제·문화 통합에 크게 기여했습니다.' },
+        { answer: '삼성육부', clue: '당나라의 율령 체제를 완성하는 데 기초가 된 중앙 정치 조직입니다.', explain: '발해와 고려 등 주변 동아시아 국가의 통치 제도에 영향을 주었습니다.' },
+        { answer: '안사의난', clue: '당 현종 때 안녹산과 사사명이 일으킨 대규모 반란입니다.', explain: '이 사건 이후 절도사의 세력이 커지며 당나라가 쇠퇴했습니다.' }
+      ]},
+      { level: 14, title: '몽골 제국과 원', era: '동아시아 중세', words: [
+        { answer: '칭기즈칸', clue: '13세기 초 몽골 부족을 통일하고 대제국의 기틀을 닦은 인물입니다.', explain: '유라시아를 잇는 광대한 정복 활동을 전개했습니다.' },
+        { answer: '역참제', clue: '몽골 제국이 넓은 영토를 빠르게 연결하기 위해 설치한 도로·통신망입니다.', explain: '상인과 여행자의 안전을 보장해 동서 교류가 크게 발전했습니다.' },
+        { answer: '마르코폴로', clue: '원나라 시절 중국을 여행하고 『동방견문록』을 남긴 베네치아 상인입니다.', explain: '유럽인들의 동방에 대한 호기심과 대항해 시대를 자극했습니다.' }
+      ]},
+      { level: 15, title: '명·청 시대', era: '동아시아 중세', words: [
+        { answer: '정화', clue: '명 영락제 때 동남아시아·인도·아프리카까지 대규모 원정을 이끈 인물입니다.', explain: '명의 국력을 과시하고 조공 무역을 확대했습니다.' },
+        { answer: '일조편법', clue: '명나라 후기에 각종 세금을 통합해 은으로 납부하게 한 제도입니다.', explain: '은의 유통이 활발해지는 계기가 되었습니다.' },
+        { answer: '사고전서', clue: '청 건륭제 때 완성된 대규모 백과사전식 총서입니다.', explain: '반청 사상을 탄압하고 유교 경전을 정리하는 목적이 있었습니다.' }
+      ]},
+      { level: 16, title: '르네상스', era: '르네상스·대항해', words: [
+        { answer: '르네상스', clue: '14세기 이탈리아에서 시작된 고대 그리스·로마 문화 부흥 운동입니다.', explain: '신 중심에서 인간 중심(인문주의)으로 세계관이 전환되었습니다.' },
+        { answer: '레오나르도다빈치', clue: '「모나리자」와 「최후의 만찬」을 그린 르네상스 대표 천재 화가입니다.', explain: '미술뿐만 아니라 과학·건축 등 다방면에서 활약했습니다.' },
+        { answer: '마키아벨리', clue: '『군주론』에서 강력한 군주에 의한 통일을 주장한 이탈리아 사상가입니다.', explain: '정치와 도덕을 분리해 근대 정치학의 기초를 열었습니다.' }
+      ]},
+      { level: 17, title: '종교 개혁', era: '르네상스·대항해', words: [
+        { answer: '루터', clue: '1517년 95개조 반박문을 발표하며 종교 개혁을 시작한 독일 신학자입니다.', explain: '오직 믿음과 성서를 강조하며 면벌부 판매를 비판했습니다.' },
+        { answer: '칼뱅', clue: '인간의 구원은 신이 미리 정했다는 예정설을 주장한 스위스 종교 개혁가입니다.', explain: '상공업자들의 지지를 받으며 자본주의 발전에 영향을 주었습니다.' },
+        { answer: '아우크스부르크화의', clue: '독일에서 루터파 교회의 자유가 공식 인정된 1555년의 합의입니다.', explain: '제후들이 자신의 영지 종교를 선택할 수 있게 되었습니다.' }
+      ]},
+      { level: 18, title: '대항해 시대', era: '르네상스·대항해', words: [
+        { answer: '콜럼버스', clue: '1492년 대서양을 건너 아메리카에 도착한 탐험가입니다.', explain: '에스파냐 왕실의 후원으로 신항로 개척에 나섰습니다.' },
+        { answer: '바스쿠다가마', clue: '1498년 아프리카 최남단을 돌아 인도에 도착한 포르투갈 탐험가입니다.', explain: '유럽과 인도를 잇는 직항로를 개척했습니다.' },
+        { answer: '마젤란', clue: '그의 함대가 최초로 세계 일주에 성공하며 지구 구형설을 입증했습니다.', explain: '태평양이라는 이름을 붙인 항해가로 유명합니다.' }
+      ]},
+      { level: 19, title: '절대 왕정과 계몽 사상', era: '시민·산업혁명', words: [
+        { answer: '루이십사세', clue: '“짐이 곧 국가다”라고 말하며 베르사유 궁전을 지은 프랑스 절대 군주입니다.', explain: '중상주의 정책을 추진해 프랑스 절대 왕정의 전성기를 이루었습니다.' },
+        { answer: '계몽사상', clue: '인간의 이성과 과학적 사고로 구습을 타파하려 한 18세기 사상입니다.', explain: '미국 혁명과 프랑스 혁명의 사상적 토대가 되었습니다.' },
+        { answer: '몽테스키외', clue: '『법의 정신』에서 삼권 분립을 주장한 프랑스 계몽 사상가입니다.', explain: '현대 민주 헌법의 핵심 원리를 제시했습니다.' }
+      ]},
+      { level: 20, title: '영국·미국 혁명', era: '시민·산업혁명', words: [
+        { answer: '명예혁명', clue: '1688년 영국에서 유혈 없이 의회 중심 정치를 확립한 혁명입니다.', explain: '권리 장전이 승인되며 입헌 군주제의 기틀이 마련되었습니다.' },
+        { answer: '독립선언문', clue: '미국 독립 전쟁 당시 발표되어 국민 주권과 저항권을 명시한 문서입니다.', explain: '토머스 제퍼슨이 기초했으며 자유와 평등의 이념을 담았습니다.' },
+        { answer: '워싱턴', clue: '미국의 초대 대통령으로 독립 전쟁에서 식민지군을 지휘한 인물입니다.', explain: '연방 헌법 제정 후 미국 민주 공화정의 기틀을 닦았습니다.' }
+      ]},
+      { level: 21, title: '프랑스 혁명과 나폴레옹', era: '시민·산업혁명', words: [
+        { answer: '바스티유감옥', clue: '1789년 파리 시민들이 습격하며 프랑스 혁명이 시작된 감옥입니다.', explain: '이 사건을 기념해 7월 14일은 프랑스의 국경일이 되었습니다.' },
+        { answer: '인간과시민의권리선언', clue: '프랑스 혁명 중 발표된 자유·평등·국민 주권 원칙의 선언입니다.', explain: '구체제의 모순을 폐지하고 현대 인권 선언의 모델이 되었습니다.' },
+        { answer: '나폴레옹', clue: '법전을 편찬하고 유럽에 자유주의와 민족주의를 전파한 인물입니다.', explain: '나폴레옹 법전은 근대 시민법의 모범이 되었습니다.' }
+      ]},
+      { level: 22, title: '산업 혁명', era: '시민·산업혁명', words: [
+        { answer: '산업혁명', clue: '18세기 후반 영국에서 증기 기관 발명으로 시작된 생산 방식의 대변화입니다.', explain: '가내 수공업에서 공장제 기계 공업으로 전환되었습니다.' },
+        { answer: '제임스와트', clue: '산업 혁명의 핵심 동력원인 증기 기관을 크게 개량한 영국의 발명가입니다.', explain: '기계의 자동화와 공장 대량 생산을 가능하게 했습니다.' },
+        { answer: '러다이트운동', clue: '영국 노동자들이 실업의 원인을 기계로 보고 기계를 파괴한 운동입니다.', explain: '초기 산업 혁명의 열악한 노동 현실을 보여줍니다.' }
+      ]},
+      { level: 23, title: '19세기 자유·민족주의', era: '시민·산업혁명', words: [
+        { answer: '차티스트운동', clue: '영국 노동자들이 보통 선거권 등을 요구하며 의회에 청원한 운동입니다.', explain: '인민 헌장을 내걸며 영국의 선거법 개정에 영향을 주었습니다.' },
+        { answer: '비스마르크', clue: '‘철혈 정책’을 추진하며 독일의 통일을 주도한 프로이센의 재상입니다.', explain: '1871년 독일 제국 수립의 결정적 역할을 했습니다.' },
+        { answer: '링컨', clue: '미국 남북 전쟁 중 노예 해방 선언을 발표하고 연방을 지켜낸 대통령입니다.', explain: '국민의, 국민에 의한, 국민을 위한 정치로 유명합니다.' }
+      ]},
+      { level: 24, title: '제국주의와 아시아', era: '제국주의·현대사', words: [
+        { answer: '아편전쟁', clue: '영국이 청나라에 아편을 밀수출하면서 1840년에 발발한 전쟁입니다.', explain: '난징 조약 체결로 청나라가 불평등 조약 체제에 편입되었습니다.' },
+        { answer: '메이지유신', clue: '일본이 막부 체제를 무너뜨리고 서양 문물을 수용해 추진한 개혁입니다.', explain: '입헌 군주제와 산업화를 통해 빠르게 근대 국가로 도약했습니다.' },
+        { answer: '세포이항쟁', clue: '인도에서 영국 동인도 회사의 지배에 맞서 일어난 대규모 반란입니다.', explain: '이후 인도 제국이 수립되고 영국의 직접 지배가 시작되었습니다.' }
+      ]},
+      { level: 25, title: '제1차 세계 대전', era: '제국주의·현대사', words: [
+        { answer: '사라예보사건', clue: '1914년 오스트리아 황태자 부부가 암살된 세계 대전의 도화선입니다.', explain: '삼국 동맹과 삼국 협상의 대립이 폭발하며 대전이 발발했습니다.' },
+        { answer: '베르사유조약', clue: '제1차 세계 대전 후 독일에 막대한 배상금을 부과한 강화 조약입니다.', explain: '독일 국민의 불만을 키워 훗날 나치당 집권의 배경이 되었습니다.' },
+        { answer: '민족자결주의', clue: '미국 윌슨 대통령이 14개조 평화 원칙에서 제시한 민족 자주권 원리입니다.', explain: '한국의 3·1 운동과 중국의 5·4 운동에도 큰 영향을 주었습니다.' }
+      ]},
+      { level: 26, title: '대공황과 전체주의', era: '제국주의·현대사', words: [
+        { answer: '대공황', clue: '1929년 미국 뉴욕 증시 폭락으로 시작되어 전 세계로 퍼진 경제 위기입니다.', explain: '대규모 실업과 파산이 발생하며 블록 경제가 강화되었습니다.' },
+        { answer: '뉴딜정책', clue: '대공황 극복을 위해 루스벨트 대통령이 국가 개입을 통해 추진한 정책입니다.', explain: '공공사업 확대와 사회 보장 제도 강화를 추진했습니다.' },
+        { answer: '히틀러', clue: '독일에서 나치당을 이끌며 전체주의 독재를 자행한 인물입니다.', explain: '제2차 세계 대전을 일으킨 주범 중 한 명입니다.' }
+      ]},
+      { level: 27, title: '제2차 세계 대전', era: '제국주의·현대사', words: [
+        { answer: '노르망디상륙작전', clue: '1944년 연합군이 프랑스 북부 해안에 상륙하며 전세를 역전시킨 작전입니다.', explain: '서부 전선을 열어 파리 해방과 독일 항복을 앞당겼습니다.' },
+        { answer: '국제연합', clue: '제2차 세계 대전 이후 세계 평화 유지를 위해 창설된 국제 기구입니다.', explain: '국제 연맹의 한계를 보완해 평화 유지군 등을 운영합니다.' },
+        { answer: '간디', clue: '인도의 독립을 위해 비폭력·불복종 운동을 이끈 지도자입니다.', explain: '소금 행진 등으로 평화적 저항의 상징이 되었습니다.' }
+      ]},
+      { level: 28, title: '냉전 시대', era: '제국주의·현대사', words: [
+        { answer: '냉전', clue: '미국과 소련 중심으로 자유·공산 진영이 대립한 체제입니다.', explain: '이념·군비·우주 경쟁이 장기간 이어졌습니다.' },
+        { answer: '마셜플랜', clue: '미국이 서유럽의 경제 재건을 지원해 공산화를 막으려 한 계획입니다.', explain: '서유럽 경제 회복의 중요한 토대가 되었습니다.' },
+        { answer: '베를린장벽', clue: '독일 분단의 상징으로 1989년 시민들에 의해 무너진 장벽입니다.', explain: '붕괴 이후 독일 통일과 냉전 종식의 상징이 되었습니다.' }
+      ]},
+      { level: 29, title: '현대 세계의 변화', era: '제국주의·현대사', words: [
+        { answer: '소련', clue: '1991년 공식 해체되며 냉전 체제의 종식을 알린 연방 국가입니다.', explain: '고르바초프의 개혁·개방 정책 이후 해체되었습니다.' },
+        { answer: '유럽연합', clue: '유럽 국가들이 경제·정치 통합을 위해 1993년 출범시킨 연합체입니다.', explain: '단일 화폐 유로화를 도입하고 역내 협력을 강화했습니다.' },
+        { answer: '넬슨만델라', clue: '남아프리카 공화국의 인종 차별 정책을 철폐한 지도자입니다.', explain: '인권과 화해의 상징으로 노벨 평화상을 수상했습니다.' }
+      ]},
+      { level: 30, title: '세계사 대현자 파이널', era: '제국주의·현대사', words: [
+        { answer: '세계무역기구', clue: '자유 무역 확대를 위해 1995년 출범한 국제 무역 기구입니다.', explain: '국가 간 무역 분쟁을 조정하고 관세 장벽을 낮추는 역할을 합니다.' },
+        { answer: '파리기후변화협약', clue: '지구 온난화를 막기 위해 2015년 체결된 국제 기후 변화 대응 협약입니다.', explain: '지구 평균 기온 상승을 제한하는 것이 목표입니다.' },
+        { answer: '세계화', clue: '세계 각국이 경제·문화·정보 면에서 하나로 연결되는 현상입니다.', explain: '교류 확대와 함께 빈부 격차·환경 문제 해결이 과제로 남았습니다.' }
+      ]}
+    ];
+
+    // =========================================================================
+    // 4. Collision-Free Auto-Placement Crossword Generator
+    // =========================================================================
+    function getBounds(grid) {
+      let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+      for (const k of grid.keys()) {
+        const [r, c] = k.split(',').map(Number);
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+        if (c < minC) minC = c;
+        if (c > maxC) maxC = c;
+      }
+      if (!isFinite(minR)) return { minR: 0, maxR: 0, minC: 0, maxC: 0 };
+      return { minR, maxR, minC, maxC };
+    }
+
+    function generateCrossword(levelData) {
+      const words = levelData.words.map((w, idx) => ({
+        ...w,
+        id: `lv${levelData.level}_w${idx + 1}`,
+        chars: Array.from(w.answer)
+      }));
+
+      const sorted = [...words].sort((a, b) => b.chars.length - a.chars.length);
+      const grid = new Map();
+      const placed = [];
+      const key = (r, c) => `${r},${c}`;
+
+      function canPlace(chars, row, col, dir) {
+        const dr = dir === 'across' ? 0 : 1;
+        const dc = dir === 'across' ? 1 : 0;
+        if (grid.has(key(row - dr, col - dc))) return false;
+        if (grid.has(key(row + dr * chars.length, col + dc * chars.length))) return false;
+
+        let intersections = 0;
+        for (let i = 0; i < chars.length; i++) {
+          const r = row + dr * i;
+          const c = col + dc * i;
+          const existing = grid.get(key(r, c));
+          if (existing) {
+            if (existing.char !== chars[i]) return false;
+            if (dir === 'across' && existing.across) return false;
+            if (dir === 'down' && existing.down) return false;
+            intersections++;
+          } else {
+            const nr1 = r + (dir === 'across' ? -1 : 0);
+            const nc1 = c + (dir === 'across' ? 0 : -1);
+            const nr2 = r + (dir === 'across' ? 1 : 0);
+            const nc2 = c + (dir === 'across' ? 0 : 1);
+            if (grid.has(key(nr1, nc1)) || grid.has(key(nr2, nc2))) return false;
+          }
+        }
+        return { ok: true, intersections };
+      }
+
+      function placeWord(word, row, col, dir) {
+        const dr = dir === 'across' ? 0 : 1;
+        const dc = dir === 'across' ? 1 : 0;
+        word.chars.forEach((ch, i) => {
+          const r = row + dr * i;
+          const c = col + dc * i;
+          const k = key(r, c);
+          const cur = grid.get(k) || { char: ch, across: false, down: false };
+          cur.char = ch;
+          if (dir === 'across') cur.across = true;
+          else cur.down = true;
+          grid.set(k, cur);
+        });
+        placed.push({ ...word, row, col, direction: dir });
+      }
+
+      if (sorted.length > 0) placeWord(sorted[0], 0, 0, 'across');
+
+      const unplaced = [];
+      for (let wi = 1; wi < sorted.length; wi++) {
+        const w = sorted[wi];
+        let best = null;
+        for (const p of placed) {
+          const tryDir = p.direction === 'across' ? 'down' : 'across';
+          for (let pi = 0; pi < p.chars.length; pi++) {
+            const pr = p.row + (p.direction === 'across' ? 0 : pi);
+            const pc = p.col + (p.direction === 'across' ? pi : 0);
+            for (let ci = 0; ci < w.chars.length; ci++) {
+              if (w.chars[ci] !== p.chars[pi]) continue;
+              const sr = pr - (tryDir === 'across' ? 0 : ci);
+              const sc = pc - (tryDir === 'across' ? ci : 0);
+              const res = canPlace(w.chars, sr, sc, tryDir);
+              if (res && res.ok && (!best || res.intersections > best.intersections)) {
+                best = { row: sr, col: sc, dir: tryDir, intersections: res.intersections };
+              }
+            }
+          }
+        }
+        if (best) placeWord(w, best.row, best.col, best.dir);
+        else unplaced.push(w);
+      }
+
+      // Clean fallback placement for words that share no letters
+      let bounds = getBounds(grid);
+      for (let ui = 0; ui < unplaced.length; ui++) {
+        const w = unplaced[ui];
+        placeWord(w, bounds.maxR + 2, bounds.minC, 'across');
+        bounds = getBounds(grid);
+      }
+
+      bounds = getBounds(grid);
+      const rows = bounds.maxR - bounds.minR + 1;
+      const cols = bounds.maxC - bounds.minC + 1;
+      const normalizedWords = placed.map(w => ({
+        ...w,
+        row: w.row - bounds.minR,
+        col: w.col - bounds.minC
+      }));
+
+      normalizedWords.sort((a, b) => (a.row - b.row) || (a.col - b.col) || (a.direction === 'across' ? -1 : 1));
+      const startMap = new Map();
+      let numCounter = 1;
+      normalizedWords.forEach(w => {
+        const sk = `${w.row},${w.col}`;
+        if (!startMap.has(sk)) startMap.set(sk, numCounter++);
+        w.num = startMap.get(sk);
+      });
+
+      const cellMap = {};
+      normalizedWords.forEach(w => {
+        w.chars.forEach((ch, i) => {
+          const r = w.row + (w.direction === 'across' ? 0 : i);
+          const c = w.col + (w.direction === 'across' ? i : 0);
+          const ck = `${r},${c}`;
+          if (!cellMap[ck]) cellMap[ck] = { char: ch, wordIds: [], numbers: [] };
+          cellMap[ck].wordIds.push(w.id);
+          if (i === 0 && !cellMap[ck].numbers.includes(w.num)) cellMap[ck].numbers.push(w.num);
+        });
+      });
+
+      return { rows, cols, words: normalizedWords, cellMap };
+    }
+
+    // =========================================================================
+    // 5. Confetti Particle System
+    // =========================================================================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstConfetti() {
+      const colors = ['#fbbf24', '#f59e0b', '#34d399', '#38bdf8', '#fde047', '#ffffff'];
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 140,
+          y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 11,
+          vy: (Math.random() - 1.15) * 12,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+      if (!animId) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.34;
+        p.rotation += p.vr;
+        p.alpha -= 0.014;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      particles = particles.filter(p => p.alpha > 0 && p.y < canvas.height + 20);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(loopConfetti);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 6. State & LocalStorage Persistence
+    // =========================================================================
+    const STORAGE_KEY = 'world_history_crossword_30_v1';
+    let saved = {
+      unlockedLevel: 1,
+      currentRank: RANKS[0],
+      levels: {} // [lv]: { solvedIds: [], revealedLetters: {}, cleared: false, bestTime: null }
+    };
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saved = {
+            unlockedLevel: parsed.unlockedLevel || 1,
+            currentRank: parsed.currentRank || RANKS[0],
+            levels: parsed.levels || {}
+          };
+        }
+      }
+    } catch (e) {}
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    }
+
+    function getLevelSave(lv) {
+      if (!saved.levels[lv]) {
+        saved.levels[lv] = { solvedIds: [], revealedLetters: {}, cleared: false, bestTime: null };
+      }
+      return saved.levels[lv];
+    }
+
+    const state = {
+      currentLevel: 1,
+      board: null,
+      activeWordId: null,
+      wrongQueue: [],       // Word IDs that were answered wrong or skipped
+      inReviewMode: false,  // True when clearing wrongQueue before level promotion
+      sparkleKeys: new Set(),
+      wrongFlash: false,
+      lastSolvedWord: null,
+      elapsedSeconds: 0,
+      timerId: null
+    };
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        const lvSave = getLevelSave(state.currentLevel);
+        if (!lvSave.cleared) {
+          state.elapsedSeconds++;
+          document.getElementById('timer-display').textContent = formatTime(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function normalize(str) {
+      return String(str || '').replace(/\s+/g, '').trim();
+    }
+
+    function getWordCellKeys(word) {
+      const keys = [];
+      for (let i = 0; i < word.chars.length; i++) {
+        const r = word.row + (word.direction === 'across' ? 0 : i);
+        const c = word.col + (word.direction === 'across' ? i : 0);
+        keys.push(`${r},${c}`);
+      }
+      return keys;
+    }
+
+    function getActiveWord() {
+      return state.board.words.find(w => w.id === state.activeWordId) || state.board.words[0];
+    }
+
+    // =========================================================================
+    // 7. Gameplay Actions
+    // =========================================================================
+    function loadLevel(lv) {
+      state.currentLevel = lv;
+      const levelData = LEVELS.find(l => l.level === lv) || LEVELS[0];
+      state.board = generateCrossword(levelData);
+      state.wrongQueue = [];
+      state.inReviewMode = false;
+      state.sparkleKeys = new Set();
+      state.wrongFlash = false;
+      state.lastSolvedWord = null;
+
+      const lvSave = getLevelSave(lv);
+      const firstUnsolved = state.board.words.find(w => !lvSave.solvedIds.includes(w.id));
+      state.activeWordId = (firstUnsolved || state.board.words[0]).id;
+      state.elapsedSeconds = lvSave.cleared && lvSave.bestTime !== null ? lvSave.bestTime : 0;
+      document.getElementById('timer-display').textContent = formatTime(state.elapsedSeconds);
+
+      startTimer();
+      renderAll();
+    }
+
+    function selectWord(wordId) {
+      state.activeWordId = wordId;
+      state.wrongFlash = false;
+      renderActiveBar();
+      renderGrid();
+      renderClueLists();
+      const input = document.getElementById('clue-input');
+      if (input) input.focus();
+    }
+
+    function onCellClick(r, c) {
+      const cell = state.board.cellMap[`${r},${c}`];
+      if (!cell) return;
+      if (cell.wordIds.length === 1) {
+        selectWord(cell.wordIds[0]);
+      } else {
+        const idx = cell.wordIds.indexOf(state.activeWordId);
+        const nextId = idx === -1 ? cell.wordIds[0] : cell.wordIds[(idx + 1) % cell.wordIds.length];
+        selectWord(nextId);
+      }
+    }
+
+    // Hint Button 1: 첫 글자 보기
+    function revealFirstLetter() {
+      const lvSave = getLevelSave(state.currentLevel);
+      const word = getActiveWord();
+      if (lvSave.solvedIds.includes(word.id)) return;
+      const keys = getWordCellKeys(word);
+      const firstKey = keys[0];
+      if (!lvSave.revealedLetters[firstKey]) {
+        lvSave.revealedLetters[firstKey] = word.chars[0];
+        state.sparkleKeys = new Set([firstKey]);
+        setTimeout(() => { state.sparkleKeys.clear(); }, 800);
+      }
+      persist();
+      renderAll();
+      const input = document.getElementById('clue-input');
+      if (input) input.focus();
+    }
+
+    // Hint Button 2: 끝 글자 보기
+    function revealLastLetter() {
+      const lvSave = getLevelSave(state.currentLevel);
+      const word = getActiveWord();
+      if (lvSave.solvedIds.includes(word.id)) return;
+      const keys = getWordCellKeys(word);
+      const lastKey = keys[keys.length - 1];
+      if (!lvSave.revealedLetters[lastKey]) {
+        lvSave.revealedLetters[lastKey] = word.chars[word.chars.length - 1];
+        state.sparkleKeys = new Set([lastKey]);
+        setTimeout(() => { state.sparkleKeys.clear(); }, 800);
+      }
+      persist();
+      renderAll();
+      const input = document.getElementById('clue-input');
+      if (input) input.focus();
+    }
+
+    // Skip / Pass adds word to wrongQueue so it must be solved in 오답 복습 라운드
+    function skipActiveWord() {
+      const lvSave = getLevelSave(state.currentLevel);
+      const word = getActiveWord();
+      if (lvSave.solvedIds.includes(word.id)) return;
+      if (!state.wrongQueue.includes(word.id)) {
+        state.wrongQueue.push(word.id);
+      }
+      // Move to another unsolved word not yet in wrongQueue if available
+      const nextFresh = state.board.words.find(w => !lvSave.solvedIds.includes(w.id) && !state.wrongQueue.includes(w.id));
+      if (nextFresh) {
+        state.activeWordId = nextFresh.id;
+      } else {
+        state.inReviewMode = true;
+        state.activeWordId = state.wrongQueue[0];
+      }
+      state.wrongFlash = false;
+      renderAll();
+    }
+
+    function submitActiveAnswer() {
+      const input = document.getElementById('clue-input');
+      if (!input) return;
+      const val = normalize(input.value);
+      if (!val) {
+        input.focus();
+        return;
+      }
+
+      const word = getActiveWord();
+      if (val === normalize(word.answer)) {
+        state.wrongFlash = false;
+        markWordSolved(word);
+      } else {
+        state.wrongFlash = true;
+        if (!state.wrongQueue.includes(word.id)) {
+          state.wrongQueue.push(word.id);
+        }
+        renderActiveBar();
+        const fresh = document.getElementById('clue-input');
+        if (fresh) {
+          fresh.value = val;
+          fresh.focus();
+          fresh.select();
+        }
+      }
+    }
+
+    function markWordSolved(word) {
+      const lvSave = getLevelSave(state.currentLevel);
+      const keys = getWordCellKeys(word);
+      keys.forEach((ck, i) => {
+        lvSave.revealedLetters[ck] = word.chars[i];
+      });
+
+      if (!lvSave.solvedIds.includes(word.id)) {
+        lvSave.solvedIds.push(word.id);
+      }
+      // Remove from wrongQueue if it was queued
+      state.wrongQueue = state.wrongQueue.filter(id => id !== word.id);
+      state.lastSolvedWord = word;
+
+      // Trigger golden sparkle on solved cells + shimmer + confetti burst
+      state.sparkleKeys = new Set(keys);
+      burstConfetti();
+      setTimeout(() => { state.sparkleKeys.clear(); }, 850);
+
+      // Auto-solve any intersecting word whose letters are now 100% filled
+      state.board.words.forEach(other => {
+        if (!lvSave.solvedIds.includes(other.id)) {
+          if (getWordCellKeys(other).every(k => !!lvSave.revealedLetters[k])) {
+            lvSave.solvedIds.push(other.id);
+            state.wrongQueue = state.wrongQueue.filter(id => id !== other.id);
+          }
+        }
+      });
+
+      // Check if all words in level are solved AND wrongQueue is empty
+      if (lvSave.solvedIds.length === state.board.words.length && state.wrongQueue.length === 0) {
+        lvSave.cleared = true;
+        state.inReviewMode = false;
+        if (lvSave.bestTime === null || state.elapsedSeconds < lvSave.bestTime) {
+          lvSave.bestTime = state.elapsedSeconds;
+        }
+        saved.currentRank = RANKS[state.currentLevel - 1];
+        if (state.currentLevel < LEVELS.length && saved.unlockedLevel < state.currentLevel + 1) {
+          saved.unlockedLevel = state.currentLevel + 1;
+        }
+        persist();
+        renderAll();
+        showPromotionModal();
+        return;
+      }
+
+      persist();
+
+      // Advance to next word (preferring fresh unsolved words first, then 오답 복습 라운드)
+      const nextFresh = state.board.words.find(w => !lvSave.solvedIds.includes(w.id) && !state.wrongQueue.includes(w.id));
+      if (nextFresh) {
+        state.inReviewMode = false;
+        state.activeWordId = nextFresh.id;
+      } else if (state.wrongQueue.length > 0) {
+        state.inReviewMode = true;
+        state.activeWordId = state.wrongQueue[0];
+      }
+      renderAll();
+    }
+
+    function resetCurrentLevel() {
+      saved.levels[state.currentLevel] = { solvedIds: [], revealedLetters: {}, cleared: false, bestTime: null };
+      persist();
+      closePromotionModal();
+      loadLevel(state.currentLevel);
+    }
+
+    // =========================================================================
+    // 8. Modals
+    // =========================================================================
+    function openLevelModal() {
+      const grid = document.getElementById('level-grid');
+      grid.innerHTML = LEVELS.map(l => {
+        const lvSave = getLevelSave(l.level);
+        const isUnlocked = l.level <= saved.unlockedLevel;
+        const isCurrent = l.level === state.currentLevel;
+        const isCleared = lvSave.cleared;
+
+        return `
+          <button
+            type="button"
+            ${isUnlocked ? `onclick="closeLevelModal(); loadLevel(${l.level});"` : 'disabled'}
+            class="flex flex-col rounded-2xl border p-2.5 text-left transition ${
+              isCurrent
+                ? 'border-amber-400 bg-amber-400/20 text-white'
+                : isCleared
+                  ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-100 hover:bg-emerald-900/50'
+                  : isUnlocked
+                    ? 'border-slate-700 bg-slate-800/80 text-slate-100 hover:border-amber-400/50'
+                    : 'cursor-not-allowed border-slate-800 bg-slate-900/60 text-slate-500 opacity-60'
+            }"
+          >
+            <div class="mb-1 flex items-center justify-between">
+              <span class="rounded-md bg-slate-950/60 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-300">Lv.${l.level}</span>
+              <span class="text-xs">${isCleared ? '⭐' : isUnlocked ? '🔓' : '🔒'}</span>
+            </div>
+            <div class="text-xs font-extrabold">${RANKS[l.level - 1]}</div>
+            <div class="mt-0.5 flex items-center justify-between text-[10px] opacity-80">
+              <span class="truncate">${l.title}</span>
+              ${isCleared && lvSave.bestTime !== null ? `<span class="shrink-0 text-amber-300">${formatTime(lvSave.bestTime)}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('level-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLevelModal() {
+      const modal = document.getElementById('level-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showPromotionModal() {
+      const levelData = LEVELS.find(l => l.level === state.currentLevel);
+      const isLast = state.currentLevel >= LEVELS.length;
+      document.getElementById('promo-level-label').textContent = isLast ? '🏆 30레벨 최종 클리어!' : `Lv.${levelData.level} 통과!`;
+      document.getElementById('promo-rank-title').textContent = RANKS[levelData.level - 1];
+      document.getElementById('promo-time-text').textContent = `${levelData.title} · 소요 시간 ${formatTime(state.elapsedSeconds)}`;
+
+      document.getElementById('promo-summary-list').innerHTML = state.board.words.map(w => `
+        <div class="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
+          <div class="text-xs font-extrabold text-slate-900">${w.num}. ${w.answer}</div>
+          <p class="mt-0.5 text-[11px] leading-snug text-slate-600">${w.explain}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('promo-next-btn').textContent = isLast ? 'Lv.1부터 다시 도전 →' : `Lv.${state.currentLevel + 1} 도전하기 →`;
+
+      const modal = document.getElementById('promotion-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePromotionModal() {
+      const modal = document.getElementById('promotion-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function goNextLevel() {
+      closePromotionModal();
+      const nextLv = state.currentLevel >= LEVELS.length ? 1 : state.currentLevel + 1;
+      loadLevel(nextLv);
+    }
+
+    // =========================================================================
+    // 9. Rendering
+    // =========================================================================
+    function renderHeaderAndBanner() {
+      const levelData = LEVELS.find(l => l.level === state.currentLevel);
+      const lvSave = getLevelSave(state.currentLevel);
+      const clearedCount = LEVELS.filter(l => getLevelSave(l.level).cleared).length;
+
+      document.getElementById('header-level-num').textContent = state.currentLevel;
+      document.getElementById('header-rank-badge').textContent = saved.currentRank;
+      document.getElementById('header-cleared-count').textContent = `${clearedCount}/30`;
+
+      const modeBadge = document.getElementById('mode-badge');
+      modeBadge.textContent = state.inReviewMode ? '🔄 오답 복습 라운드' : '퍼즐 라운드';
+      modeBadge.className = state.inReviewMode
+        ? 'rounded-md bg-rose-500/30 px-2 py-0.5 text-[11px] font-extrabold text-rose-200'
+        : 'rounded-md bg-indigo-500/30 px-2 py-0.5 text-[11px] font-extrabold text-indigo-200';
+      document.getElementById('level-era-label').textContent = `Lv.${levelData.level} ${levelData.title} (${levelData.era})`;
+
+      const solved = lvSave.solvedIds.length;
+      const total = state.board.words.length;
+      document.getElementById('progress-text').textContent = `${solved} / ${total} 해결${state.wrongQueue.length ? ` (오답 대기 ${state.wrongQueue.length})` : ''}`;
+      document.getElementById('progress-bar').style.width = `${Math.round((solved / total) * 100)}%`;
+
+      document.getElementById('review-alert').classList.toggle('hidden', !state.inReviewMode);
+
+      const banner = getEraBannerSVG(levelData.era);
+      const bannerEl = document.getElementById('era-banner');
+      bannerEl.className = `relative h-24 w-full overflow-hidden sm:h-28 ${banner.bg}`;
+      bannerEl.innerHTML = `
+        ${banner.svg}
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+        <div class="absolute bottom-2 left-4 right-4 flex items-center justify-between text-white">
+          <span class="rounded-full border border-white/25 bg-black/40 px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-sm">${banner.caption}</span>
+          <span class="text-[11px] font-extrabold text-amber-300">직위: ${RANKS[levelData.level - 1]}</span>
+        </div>
+      `;
+    }
+
+    function renderActiveBar() {
+      const bar = document.getElementById('active-clue-bar');
+      const lvSave = getLevelSave(state.currentLevel);
+      const word = getActiveWord();
+      const keys = getWordCellKeys(word);
+      const isSolved = lvSave.solvedIds.includes(word.id);
+      const firstShown = !!lvSave.revealedLetters[keys[0]];
+      const lastShown = !!lvSave.revealedLetters[keys[keys.length - 1]];
+      const isSingle = word.chars.length === 1;
+      const dirLabel = word.direction === 'across' ? '가로' : '세로';
+      const dirBadge = word.direction === 'across' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950';
+
+      bar.className = `parchment-card relative mb-4 overflow-hidden rounded-2xl border-2 p-4 ${
+        state.wrongFlash
+          ? 'anim-shake border-rose-500'
+          : isSolved
+            ? 'border-emerald-500'
+            : state.sparkleKeys.size > 0
+              ? 'anim-shimmer border-amber-400'
+              : 'border-amber-400'
+      }`;
+
+      bar.innerHTML = `
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${dirBadge}">${word.num}번 ${dirLabel}</span>
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">${word.chars.length}글자</span>
+            ${state.wrongQueue.includes(word.id) ? '<span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-700">오답 복습 대상</span>' : ''}
+          </div>
+          ${isSolved ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">✅ 해결 완료</span>' : ''}
+        </div>
+        <p class="text-sm font-bold leading-relaxed text-slate-900 sm:text-base">${word.clue}</p>
+
+        ${!isSolved ? `
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="clue-input"
+              type="text"
+              autocomplete="off"
+              placeholder="정답 입력 (${word.chars.length}글자)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitActiveAnswer(); }"
+              class="flex-1 rounded-xl border-2 border-amber-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+            <button
+              type="button"
+              onclick="submitActiveAnswer()"
+              class="shrink-0 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 px-5 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:from-amber-300 hover:to-amber-400 active:scale-95 sm:text-sm"
+            >
+              정답 확인
+            </button>
+          </div>
+          ${state.wrongFlash ? '<p class="mt-1.5 text-xs font-bold text-rose-600">정답이 아닙니다! 오답 복습 목록에 추가되었습니다. 아래 힌트 버튼을 활용해 보세요.</p>' : ''}
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onclick="revealFirstLetter()"
+                ${firstShown ? 'disabled' : ''}
+                class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                ${firstShown ? `첫 글자: ${word.chars[0]}` : '첫 글자 보기'}
+              </button>
+              <button
+                type="button"
+                onclick="revealLastLetter()"
+                ${lastShown || (isSingle && firstShown) ? 'disabled' : ''}
+                class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                ${isSingle ? '끝 글자 없음' : lastShown ? `끝 글자: ${word.chars[word.chars.length - 1]}` : '끝 글자 보기'}
+              </button>
+            </div>
+            <button
+              type="button"
+              onclick="skipActiveWord()"
+              class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+            >
+              나중에 풀기 (복습)
+            </button>
+          </div>
+        ` : `
+          <div class="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-slate-700">
+            <span class="font-extrabold text-emerald-800">✨ 정답: ${word.answer}</span> — ${word.explain}
+          </div>
+        `}
+      `;
+    }
+
+    function renderGrid() {
+      const { rows, cols, cellMap } = state.board;
+      const lvSave = getLevelSave(state.currentLevel);
+      const activeKeys = new Set(getWordCellKeys(getActiveWord()));
+
+      const gridEl = document.getElementById('crossword-grid');
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(28px, 1fr))`;
+      gridEl.style.maxWidth = `${Math.min(540, cols * 46)}px`;
+
+      let html = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ck = `${r},${c}`;
+          const cell = cellMap[ck];
+          if (!cell) {
+            html += `<div class="aspect-square rounded-md bg-amber-900/10"></div>`;
+            continue;
+          }
+          const letter = lvSave.revealedLetters[ck] || '';
+          const isActive = activeKeys.has(ck);
+          const isSolved = cell.wordIds.every(wid => lvSave.solvedIds.includes(wid));
+          const isSparkle = state.sparkleKeys.has(ck);
+
+          const cls = isSparkle
+            ? 'anim-cell-sparkle border-amber-400 text-slate-900'
+            : isActive
+              ? 'border-amber-500 bg-amber-100 text-slate-950 ring-2 ring-amber-300'
+              : isSolved
+                ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                : 'border-amber-700/30 bg-white text-slate-900 hover:bg-amber-50';
+
+          const badge = cell.numbers.length
+            ? `<span class="absolute left-0.5 top-0 text-[8px] font-extrabold leading-tight text-amber-700/80 sm:left-1 sm:top-0.5 sm:text-[9px]">${cell.numbers[0]}</span>`
+            : '';
+
+          html += `
+            <button
+              type="button"
+              onclick="onCellClick(${r}, ${c})"
+              class="relative flex aspect-square items-center justify-center rounded-lg border-2 text-xs font-black shadow-2xs transition active:scale-95 sm:text-base ${cls}"
+            >
+              ${badge}
+              <span>${letter}</span>
+            </button>
+          `;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function renderClueLists() {
+      const lvSave = getLevelSave(state.currentLevel);
+      const across = state.board.words.filter(w => w.direction === 'across');
+      const down = state.board.words.filter(w => w.direction === 'down');
+
+      document.getElementById('across-count').textContent = `${across.length}개`;
+      document.getElementById('down-count').textContent = `${down.length}개`;
+
+      const renderItems = (list) => list.length === 0
+        ? `<p class="py-3 text-center text-[11px] font-medium text-slate-500">해당 방향 열쇠가 없습니다.</p>`
+        : list.map(w => {
+          const isActive = w.id === state.activeWordId;
+          const isSolved = lvSave.solvedIds.includes(w.id);
+          const isWrong = state.wrongQueue.includes(w.id);
+          return `
+            <button
+              type="button"
+              onclick="selectWord('${w.id}')"
+              class="w-full rounded-xl border px-3 py-2 text-left text-xs transition ${
+                isActive
+                  ? 'border-amber-400 bg-amber-400/20 text-white'
+                  : isSolved
+                    ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200/80'
+                    : isWrong
+                      ? 'border-rose-400/50 bg-rose-950/40 text-rose-100'
+                      : 'border-slate-700/70 bg-slate-800/60 text-slate-200 hover:bg-slate-800'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold ${isSolved ? 'line-through text-emerald-300' : 'text-amber-200'}">${w.num}. ${isSolved ? w.answer : `${w.chars.length}글자`}</span>
+                ${isWrong ? '<span class="text-[10px] font-bold text-rose-300">복습</span>' : ''}
+              </div>
+              <p class="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-300">${w.clue}</p>
+            </button>
+          `;
+        }).join('');
+
+      document.getElementById('clues-across').innerHTML = renderItems(across);
+      document.getElementById('clues-down').innerHTML = renderItems(down);
+    }
+
+    function renderExplanationToast() {
+      const el = document.getElementById('explanation-toast');
+      if (!state.lastSolvedWord) {
+        el.classList.add('hidden');
+        return;
+      }
+      const w = state.lastSolvedWord;
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-300">✨ 해결: ${w.answer}</span>
+          <button type="button" onclick="state.lastSolvedWord=null; renderExplanationToast();" class="text-[11px] font-bold text-emerald-200 hover:underline">닫기</button>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed text-emerald-50/90">${w.explain}</p>
+      `;
+    }
+
+    function renderAll() {
+      renderHeaderAndBanner();
+      renderActiveBar();
+      renderGrid();
+      renderClueLists();
+      renderExplanationToast();
+    }
+
+    // Boot
+    loadLevel(Math.min(saved.unlockedLevel, LEVELS.length));
+  </script>
+</body>
+</html>
