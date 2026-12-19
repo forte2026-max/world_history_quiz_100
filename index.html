@@ -1,4 +1,137 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#2b1d12" id="meta-theme-color" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>세계사 마스터 100 (World History Crossword 100)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at top, #4a321d 0%, #2b1d12 55%, #160e08 100%);
+      --bg-card: rgba(34, 22, 13, 0.94);
+      --border-theme: rgba(217, 160, 82, 0.45);
+      --accent: #f5b342;
+      --accent-soft: rgba(245, 179, 66, 0.16);
+      --badge-bg: #c2843e;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      transition: background 0.6s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    .theme-card {
+      background: var(--bg-card);
+      border-color: var(--border-theme);
+      transition: background 0.5s ease, border-color 0.5s ease;
+    }
+
+    .theme-accent-text {
+      color: var(--accent);
+    }
+
+    .theme-badge {
+      background: var(--badge-bg);
+      color: #0f172a;
+    }
+
+    .parchment-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #fefce8 62%, #f8f1df 100%);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Compact Crossword Cell Size */
+    .cw-cell {
+      width: clamp(26px, 7.5vw, 34px);
+      height: clamp(26px, 7.5vw, 34px);
+      font-size: clamp(13px, 3.8vw, 17px);
+    }
+
+    /* Golden Floating Answer Popup -> Settle */
+    @keyframes popSettle {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      24% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+      65% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, calc(-50% + 26px)) scale(0.84); }
+    }
+    .anim-pop-settle {
+      animation: popSettle 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Golden Sparkle on Solved Cells */
+    @keyframes cellSparkle {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9); background-color: #fef08a; border-color: #f59e0b; }
+      45% { transform: scale(1.12); box-shadow: 0 0 16px 4px rgba(251, 191, 36, 0.85); background-color: #fde047; border-color: #fbbf24; }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); background-color: #ecfdf5; border-color: #34d399; }
+    }
+    .anim-cell-sparkle {
+      animation: cellSparkle 0.8s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-shake {
+      animation: shakeWrong 0.35s ease-in-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+
+    /* 2.5D First-Person Exploration Animations */
+    @keyframes headBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(8px) scale(1.03); }
+    }
+    .anim-head-bob {
+      animation: headBob 0.36s ease-in-out;
+    }
+
+    @keyframes roadScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 64px; }
+    }
+    .road-strip {
+      background-image: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 10px,
+        transparent 10px,
+        transparent 32px
+      );
+      animation: roadScroll 1.8s linear infinite;
+      animation-play-state: paused;
+    }
+    .road-strip.walking {
+      animation-play-state: running;
+    }
+
     @keyframes badgePulse {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-4px) scale(1.1); }
@@ -7,7 +140,7 @@
       animation: badgePulse 1.1s ease-in-out infinite;
     }
 
-    /* Opening / Title Screen Animations */
+    /* Opening Title Screen Animations */
     @keyframes twinkleStar {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.2); }
@@ -17,23 +150,26 @@
       transform-box: fill-box;
       transform-origin: center;
     }
+
     @keyframes cloudDrift {
-      0% { transform: translateX(-18px); }
-      50% { transform: translateX(18px); }
-      100% { transform: translateX(-18px); }
+      0% { transform: translateX(-16px); }
+      50% { transform: translateX(16px); }
+      100% { transform: translateX(-16px); }
     }
     .anim-cloud {
       animation: cloudDrift 18s ease-in-out infinite;
     }
+
     @keyframes scarfSway {
       0%, 100% { transform: rotate(0deg) skewX(0deg); }
-      50% { transform: rotate(5deg) skewX(-6deg); }
+      50% { transform: rotate(6deg) skewX(-6deg); }
     }
     .anim-scarf {
-      animation: scarfSway 3.6s ease-in-out infinite;
+      animation: scarfSway 3.4s ease-in-out infinite;
       transform-box: fill-box;
       transform-origin: left center;
     }
+
     @keyframes horizonGlow {
       0%, 100% { opacity: 0.65; }
       50% { opacity: 0.95; }
@@ -41,22 +177,30 @@
     .anim-horizon-glow {
       animation: horizonGlow 4.5s ease-in-out infinite;
     }
-    /* ... existing code ... -->
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+  <!-- Full-screen Confetti Canvas -->
+  <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-[80] h-full w-full"></canvas>
+
   <!-- Floating Golden Answer Popup Overlay -->
   <div
     id="floating-answer-popup"
-    class="pointer-events-none fixed left-1/2 top-1/2 z-50 hidden rounded-3xl border-4 border-amber-200 bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-500 px-8 py-4 text-center shadow-[0_0_50px_rgba(251,191,36,0.95)]"
+    class="pointer-events-none fixed left-1/2 top-1/2 z-[90] hidden rounded-3xl border-4 border-amber-200 bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-500 px-8 py-4 text-center shadow-[0_0_50px_rgba(251,191,36,0.95)]"
   >
     <div class="text-xs font-black tracking-widest text-amber-950">✨ 정답! ✨</div>
-    <div id="floating-answer-text" class="font-serif-kr mt-1 whitespace-nowrap text-5xl font-black text-slate-950"></div>
+    <div id="floating-answer-text" class="font-serif-kr mt-1 whitespace-nowrap text-4xl font-black text-slate-950 sm:text-5xl"></div>
   </div>
 
-  <!-- Full-Screen Opening / Title Screen Overlay -->
+  <!-- 2. Full-Viewport Non-Scrolling Opening Title Screen (#intro-screen) -->
   <div
     id="intro-screen"
-    class="fixed inset-0 z-[70] flex h-screen h-dvh flex-col items-center justify-between overflow-hidden bg-slate-950 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white transition-opacity duration-700 sm:px-6 sm:py-6"
+    class="fixed inset-0 z-[70] flex h-screen h-dvh flex-col items-center justify-between overflow-hidden bg-slate-950 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white transition-opacity duration-700 sm:px-6 sm:py-5"
   >
-    <!-- Top Badge Bar (Compact) -->
+    <!-- Top Compact Badges -->
     <div class="relative z-10 flex w-full max-w-4xl shrink-0 items-center justify-between gap-2">
       <div class="flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-900/80 px-3 py-1 backdrop-blur-md">
         <span class="text-xs font-black text-amber-300">史</span>
@@ -67,160 +211,164 @@
       </span>
     </div>
 
-    <!-- Compact Title Header -->
-    <div class="relative z-10 mt-2 shrink-0 text-center sm:mt-3">
+    <!-- Title Header -->
+    <div class="relative z-10 mt-1 shrink-0 text-center sm:mt-2">
       <div class="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold text-amber-200">
-        <span>✨ 시간 여행 가로·세로 낱말 퀴즈</span>
+        <span>✨ 시간 여행 1인칭 탐험 · 가로·세로 낱말 퀴즈</span>
       </div>
       <h1 class="font-serif-kr text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
         세계사 마스터 100
       </h1>
       <p class="mt-1 text-xs font-semibold text-amber-50/90 sm:text-sm">
-        시간 여행자가 되어 100개의 시대를 걸어 보세요
+        피라미드에서 현대 도시까지, 100개의 시대를 걸어 보세요
       </p>
     </div>
 
-    <!-- Flexible Panoramic World History Horizon SVG Illustration -->
+    <!-- Flexible Inline SVG Panoramic Vista -->
     <div class="relative my-2 flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center overflow-hidden rounded-3xl border border-amber-400/25 bg-slate-900/60 shadow-2xl">
-      <svg viewBox="0 0 1200 720" class="h-full max-h-[55vh] w-full object-contain" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <svg viewBox="0 0 1200 680" class="h-full max-h-[54vh] w-full object-contain" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#091024" />
-            <stop offset="32%" stop-color="#1c2749" />
-            <stop offset="58%" stop-color="#6b3d4a" />
+            <stop offset="30%" stop-color="#1c2749" />
+            <stop offset="56%" stop-color="#6b3d4a" />
             <stop offset="78%" stop-color="#d4843d" />
             <stop offset="100%" stop-color="#f7c86a" />
           </linearGradient>
-          <radialGradient id="sunGlow" cx="50%" cy="62%" r="36%">
+          <radialGradient id="sunGlow" cx="50%" cy="60%" r="36%">
             <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95" />
             <stop offset="35%" stop-color="#f5b342" stop-opacity="0.55" />
             <stop offset="100%" stop-color="#f5b342" stop-opacity="0" />
           </radialGradient>
-          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2c3e66" />
-            <stop offset="50%" stop-color="#1a2744" />
-            <stop offset="100%" stop-color="#0f172a" />
-          </linearGradient>
           <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#1e293b" />
             <stop offset="100%" stop-color="#090d16" />
           </linearGradient>
         </defs>
 
-        <!-- Sky & Glowing Sunset -->
-        <rect width="1200" height="720" fill="url(#skyGrad)" />
-        <rect class="anim-horizon-glow" width="1200" height="720" fill="url(#sunGlow)" />
-        <circle cx="600" cy="435" r="54" fill="#fff6cc" opacity="0.92" />
+        <!-- Sunset Sky -->
+        <rect width="1200" height="680" fill="url(#skyGrad)" />
+        <rect class="anim-horizon-glow" width="1200" height="680" fill="url(#sunGlow)" />
+        <circle cx="600" cy="405" r="52" fill="#fff6cc" opacity="0.92" />
 
         <!-- Twinkling Stars -->
         <g fill="#fef9c3">
-          <circle class="anim-twinkle" cx="140" cy="95" r="2.2" style="animation-delay:0.2s;" />
-          <circle class="anim-twinkle" cx="280" cy="150" r="1.8" style="animation-delay:1.1s;" />
-          <circle class="anim-twinkle" cx="430" cy="70" r="2.4" style="animation-delay:0.6s;" />
-          <circle class="anim-twinkle" cx="560" cy="115" r="1.6" style="animation-delay:1.8s;" />
-          <circle class="anim-twinkle" cx="720" cy="82" r="2.2" style="animation-delay:0.4s;" />
-          <circle class="anim-twinkle" cx="890" cy="135" r="1.9" style="animation-delay:1.4s;" />
-          <circle class="anim-twinkle" cx="1040" cy="88" r="2.5" style="animation-delay:0.9s;" />
-          <circle class="anim-twinkle" cx="980" cy="210" r="1.6" style="animation-delay:2.1s;" />
-          <circle class="anim-twinkle" cx="210" cy="220" r="1.7" style="animation-delay:1.5s;" />
+          <circle class="anim-twinkle" cx="140" cy="90" r="2.2" style="animation-delay:0.2s;" />
+          <circle class="anim-twinkle" cx="280" cy="145" r="1.8" style="animation-delay:1.1s;" />
+          <circle class="anim-twinkle" cx="430" cy="68" r="2.4" style="animation-delay:0.6s;" />
+          <circle class="anim-twinkle" cx="560" cy="112" r="1.6" style="animation-delay:1.8s;" />
+          <circle class="anim-twinkle" cx="720" cy="80" r="2.2" style="animation-delay:0.4s;" />
+          <circle class="anim-twinkle" cx="890" cy="130" r="1.9" style="animation-delay:1.4s;" />
+          <circle class="anim-twinkle" cx="1040" cy="86" r="2.5" style="animation-delay:0.9s;" />
+          <circle class="anim-twinkle" cx="980" cy="200" r="1.6" style="animation-delay:2.1s;" />
+          <circle class="anim-twinkle" cx="210" cy="210" r="1.7" style="animation-delay:1.5s;" />
         </g>
 
-        <!-- Drifting Soft Clouds -->
-        <g class="anim-cloud" fill="#fde68a" opacity="0.18">
-          <ellipse cx="260" cy="285" rx="135" ry="20" />
-          <ellipse cx="320" cy="272" rx="85" ry="16" />
-          <ellipse cx="920" cy="255" rx="150" ry="22" />
-          <ellipse cx="860" cy="240" rx="90" ry="16" />
+        <!-- Drifting Clouds -->
+        <g class="anim-cloud" fill="#fde68a" opacity="0.2">
+          <ellipse cx="260" cy="270" rx="135" ry="20" />
+          <ellipse cx="320" cy="256" rx="85" ry="16" />
+          <ellipse cx="920" cy="242" rx="150" ry="22" />
+          <ellipse cx="860" cy="228" rx="90" ry="16" />
         </g>
 
-        <!-- Distant Mountain Silhouettes -->
-        <path d="M0,455 Q180,375 340,425 T690,415 T1020,400 T1200,445 L1200,520 L0,520 Z" fill="#2b213a" opacity="0.72" />
-        <path d="M0,470 Q210,415 410,448 T820,432 T1200,462 L1200,540 L0,540 Z" fill="#1e2438" opacity="0.88" />
+        <!-- Distant Mountains -->
+        <path d="M0,435 Q180,355 340,405 T690,395 T1020,382 T1200,425 L1200,500 L0,500 Z" fill="#2b213a" opacity="0.72" />
 
-        <!-- Distant Ocean Horizon -->
-        <rect x="0" y="478" width="1200" height="80" fill="url(#seaGrad)" opacity="0.88" />
-        <path d="M510,486 L690,486 M540,498 L660,498 M565,512 L635,512" stroke="#fde68a" stroke-width="2" opacity="0.45" stroke-linecap="round" />
-
-        <!-- World History Landmarks Along the Horizon -->
-        <!-- Left: Egyptian Pyramids -->
-        <g fill="#261b29" opacity="0.92">
-          <polygon points="85,480 185,375 285,480" />
-          <polygon points="215,480 285,406 355,480" opacity="0.85" />
-          <polygon points="185,375 285,480 218,480" fill="#52363e" opacity="0.45" />
+        <!-- Egyptian Pyramids (Left) -->
+        <g fill="#261b29" opacity="0.94">
+          <polygon points="45,455 140,352 235,455" />
+          <polygon points="175,455 240,386 305,455" opacity="0.88" />
+          <polygon points="140,352 235,455 172,455" fill="#52363e" opacity="0.45" />
         </g>
 
-        <!-- Center-Left: Classical Greek Temple Columns -->
-        <g fill="#231c2e" opacity="0.92">
-          <polygon points="385,436 455,408 525,436" />
-          <rect x="392" y="436" width="126" height="6" />
-          <rect x="398" y="442" width="10" height="38" />
-          <rect x="422" y="442" width="10" height="38" />
-          <rect x="446" y="442" width="10" height="38" />
-          <rect x="470" y="442" width="10" height="38" />
-          <rect x="494" y="442" width="10" height="38" />
-          <rect x="390" y="478" width="130" height="5" />
+        <!-- Greek Parthenon (Center-Left) -->
+        <g fill="#231c2e" opacity="0.94">
+          <polygon points="315,412 385,384 455,412" />
+          <rect x="322" y="412" width="126" height="6" />
+          <rect x="328" y="418" width="10" height="36" />
+          <rect x="352" y="418" width="10" height="36" />
+          <rect x="376" y="418" width="10" height="36" />
+          <rect x="400" y="418" width="10" height="36" />
+          <rect x="424" y="418" width="10" height="36" />
+          <rect x="320" y="452" width="130" height="5" />
         </g>
 
-        <!-- Center-Right: Medieval Castle Spires -->
-        <g fill="#1c2135" opacity="0.94">
-          <rect x="700" y="425" width="90" height="58" />
-          <rect x="712" y="388" width="18" height="40" />
-          <polygon points="708,388 721,355 734,388" />
-          <rect x="742" y="370" width="22" height="58" />
-          <polygon points="738,370 753,330 768,370" />
-          <rect x="772" y="400" width="16" height="28" />
-          <polygon points="768,400 780,374 792,400" />
+        <!-- Medieval Castle (Center-Right) -->
+        <g fill="#1c2135" opacity="0.95">
+          <rect x="690" y="400" width="84" height="55" />
+          <rect x="702" y="366" width="16" height="36" />
+          <polygon points="698,366 710,334 722,366" />
+          <rect x="728" y="348" width="20" height="54" />
+          <polygon points="724,348 738,310 752,348" />
+          <rect x="756" y="378" width="15" height="24" />
+          <polygon points="752,378 763,354 774,378" />
         </g>
 
-        <!-- Far Right: Renaissance Dome -->
-        <g fill="#1b1f33" opacity="0.94">
-          <rect x="860" y="435" width="130" height="48" />
-          <path d="M880,435 Q925,358 970,435 Z" />
-          <rect x="920" y="362" width="10" height="16" />
-          <circle cx="925" cy="358" r="4" fill="#fbbf24" opacity="0.8" />
-          <rect x="1008" y="404" width="18" height="79" />
-          <polygon points="1006,404 1017,378 1028,404" />
+        <!-- Renaissance Dome -->
+        <g fill="#1b1f33" opacity="0.95">
+          <rect x="802" y="412" width="110" height="44" />
+          <path d="M820,412 Q857,340 894,412 Z" />
+          <rect x="853" y="342" width="8" height="14" />
+          <circle cx="857" cy="338" r="3.5" fill="#fbbf24" opacity="0.9" />
         </g>
 
-        <!-- Foreground Grassy Hilltop Cliff -->
-        <path d="M0,565 Q280,505 560,545 Q840,585 1200,520 L1200,720 L0,720 Z" fill="url(#hillGrad)" />
-        <path d="M0,585 Q320,535 610,565 Q900,595 1200,545" stroke="#d4843d" stroke-width="2" fill="none" opacity="0.35" />
+        <!-- Modern Skyline (Far Right) -->
+        <g fill="#111827" opacity="0.96">
+          <rect x="945" y="370" width="28" height="86" />
+          <rect x="980" y="328" width="32" height="128" />
+          <rect x="1020" y="352" width="26" height="104" />
+          <rect x="1054" y="306" width="34" height="150" />
+          <polygon points="1071,274 1074,306 1068,306" />
+          <rect x="1096" y="364" width="30" height="92" />
+          <rect x="1134" y="388" width="26" height="68" />
+          <!-- Warm tiny skyline lights -->
+          <g fill="#fde68a" opacity="0.6">
+            <rect x="988" y="342" width="4" height="4" />
+            <rect x="998" y="356" width="4" height="4" />
+            <rect x="1062" y="324" width="4" height="4" />
+            <rect x="1074" y="340" width="4" height="4" />
+            <rect x="1062" y="360" width="4" height="4" />
+            <rect x="954" y="384" width="4" height="4" />
+          </g>
+        </g>
 
-        <!-- Young Time-Traveler Character (Back View on Hilltop) -->
-        <g transform="translate(565, 488)">
-          <!-- Soft rim aura behind traveler -->
-          <ellipse cx="35" cy="60" rx="44" ry="62" fill="#f5b342" opacity="0.16" />
+        <!-- Horizon Base Strip -->
+        <rect x="0" y="454" width="1200" height="36" fill="#172033" />
 
-          <!-- Flowing Scarf / Cloak Tail (Swaying) -->
+        <!-- Foreground Ridge Hill -->
+        <path d="M0,530 Q280,470 560,510 Q840,550 1200,485 L1200,680 L0,680 Z" fill="url(#hillGrad)" />
+        <path d="M0,550 Q320,498 610,530 Q900,560 1200,510" stroke="#d4843d" stroke-width="2" fill="none" opacity="0.38" />
+
+        <!-- Cloaked Time-Traveler Character (Back View on Ridge) -->
+        <g transform="translate(565, 456)">
+          <ellipse cx="35" cy="58" rx="44" ry="60" fill="#f5b342" opacity="0.16" />
+          <!-- Swaying Scarf -->
           <g class="anim-scarf">
             <path d="M36,36 Q66,34 86,48 Q72,56 54,50 Q42,46 36,44 Z" fill="#d97706" />
-            <path d="M38,44 Q62,56 76,78 Q56,74 42,58 Z" fill="#b45309" opacity="0.9" />
+            <path d="M38,44 Q62,56 76,78 Q56,74 42,58 Z" fill="#b45309" opacity="0.92" />
           </g>
-
-          <!-- Traveler's Cloak Body -->
+          <!-- Cloak Body -->
           <path d="M18,38 Q35,30 52,38 L62,102 Q35,108 10,102 Z" fill="#1e293b" stroke="#fbbf24" stroke-width="1" stroke-opacity="0.35" />
-          <!-- Leather Backpack / Scroll Satchel -->
-          <rect x="21" y="42" width="24" height="32" rx="6" fill="#452c1e" />
+          <!-- Satchel -->
+          <rect x="21" y="42" width="24" height="30" rx="6" fill="#452c1e" />
           <line x1="21" y1="53" x2="45" y2="53" stroke="#d99b43" stroke-width="2" />
-
-          <!-- Boots / Legs -->
+          <!-- Boots -->
           <rect x="24" y="100" width="9" height="16" rx="3" fill="#0f172a" />
           <rect x="38" y="100" width="9" height="16" rx="3" fill="#0f172a" />
-
-          <!-- Traveler's Head & Hair Silhouette -->
+          <!-- Head -->
           <circle cx="35" cy="22" r="14" fill="#111827" />
           <path d="M23,20 Q35,4 48,19 Q45,10 35,9 Q26,10 23,20 Z" fill="#334155" opacity="0.85" />
-
-          <!-- Extended Hand Holding Glowing Pocket Compass / Scroll -->
+          <!-- Glowing Compass -->
           <path d="M50,48 L67,58" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
-          <circle cx="71" cy="60" r="11" fill="#fbbf24" opacity="0.28" class="anim-twinkle" />
+          <circle cx="71" cy="60" r="11" fill="#fbbf24" opacity="0.3" class="anim-twinkle" />
           <circle cx="71" cy="60" r="5" fill="#fef08a" stroke="#b45309" stroke-width="1.5" />
         </g>
       </svg>
     </div>
 
     <!-- Bottom Anchored CTA (Always Visible Inside Viewport) -->
-    <div class="relative z-10 flex w-full max-w-xs shrink-0 flex-col items-center gap-2 text-center sm:max-w-sm">
+    <div class="relative z-10 flex w-full max-w-xs shrink-0 flex-col items-center gap-1.5 text-center sm:max-w-sm">
       <button
         type="button"
         id="intro-start-btn"
@@ -234,7 +382,72 @@
       </p>
     </div>
   </div>
-<!-- ... existing code ... -->
+
+  <!-- Main App Container -->
+  <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-5">
+    <!-- 3. Header Controls -->
+    <header class="theme-card mb-4 rounded-2xl border px-4 py-3 text-white shadow-xl backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="theme-badge flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl font-black shadow-sm">
+            史
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-serif-kr theme-accent-text text-base font-black tracking-tight sm:text-lg">세계사 마스터 100</h1>
+              <span id="header-rank-badge" class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-200">
+                견습 기록관
+              </span>
+            </div>
+            <p id="header-era-subtitle" class="text-[11px] font-medium text-slate-300">선사·4대 문명 · 1인칭 탐험 낱말 퍼즐</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onclick="openLevelModal()"
+            class="theme-badge flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black shadow-sm transition hover:brightness-110 active:scale-95"
+          >
+            <span>Lv.<span id="header-level-num">1</span></span>
+            <span>▾ 레벨 선택</span>
+          </button>
+
+          <div class="flex items-center gap-1 rounded-xl border border-amber-300/30 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-amber-300">
+            <span>⭐</span>
+            <span id="header-cleared-count">0/100</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="openWrongNoteModal()"
+            class="relative flex items-center gap-1 rounded-xl border border-rose-400/50 bg-rose-950/75 px-2.5 py-1.5 text-xs font-extrabold text-rose-100 transition hover:bg-rose-900 active:scale-95"
+            title="오답노트 열기"
+          >
+            <span>📒 오답노트</span>
+            <span id="wrong-note-badge" class="hidden min-w-[18px] rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-white">0</span>
+          </button>
+
+          <button
+            type="button"
+            id="bgm-toggle-btn"
+            onclick="toggleBgm()"
+            class="flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-emerald-200 transition hover:bg-slate-800 active:scale-95"
+            title="배경음악 켜기/끄기"
+          >
+            🎵 BGM ON
+          </button>
+
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            onclick="toggleSound()"
+            class="flex items-center gap-1 rounded-xl border border-amber-300/40 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-amber-200 transition hover:bg-slate-800 active:scale-95"
+            title="효과음/음성 켜기/끄기"
+          >
+            🔊 소리 ON
+          </button>
+
           <button
             type="button"
             onclick="openIntroScreen()"
@@ -246,20 +459,1074 @@
 
           <button
             type="button"
-            onclick="resetCurrentLevel()"
-            class="rounded-xl border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800 active:scale-95"
-            title="현재 레벨 다시 풀기"
+            onclick="forceAppUpdate()"
+            class="flex items-center gap-1 rounded-xl border border-sky-400/40 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-sky-200 transition hover:bg-slate-800 active:scale-95"
+            title="최신 버전 새로고침"
           >
-            ↻
+            🔄 업데이트
           </button>
-<!-- ... existing code ... -->
+
+          <div class="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-bold text-slate-200">
+            <span>⏱</span>
+            <span id="timer-display" class="tabular-nums">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3">
+        <div class="mb-1 flex items-center justify-between text-[11px] font-bold">
+          <span class="text-amber-200" id="level-subtitle">Lv.1 · 메소포타미아와 고대 문명</span>
+          <span class="text-emerald-300" id="progress-text">0 / 10 해결</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-950/70">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="mb-3 hidden rounded-xl border px-4 py-2 text-center text-xs font-extrabold shadow-md"></div>
+
+    <!-- 5. Mobile-Friendly 2.5D First-Person Exploration Stage -->
+    <section class="theme-card mb-4 overflow-hidden rounded-2xl border p-3 text-white shadow-xl">
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="rounded-lg bg-amber-400/20 px-2 py-0.5 text-[11px] font-extrabold text-amber-200">🧭 1인칭 시간 탐험</span>
+          <span id="walk-step-label" class="text-[11px] font-semibold text-slate-300">길 위에서 인물·유물을 찾아보세요</span>
+        </div>
+        <button
+          type="button"
+          id="toggle-walk-btn"
+          onclick="toggleWalkView()"
+          class="rounded-lg border border-amber-300/40 bg-slate-900/70 px-2.5 py-1 text-[11px] font-extrabold text-amber-200 transition hover:bg-slate-800"
+        >
+          퍼즐만 보기
+        </button>
+      </div>
+
+      <div id="walk-stage-wrapper">
+        <div
+          id="walk-viewport"
+          onclick="walkForwardStep()"
+          class="relative h-48 w-full cursor-pointer select-none overflow-hidden rounded-xl border border-amber-400/35 bg-slate-950 sm:h-56"
+        >
+          <!-- Era Sky + Scenery SVG -->
+          <div id="walk-scenery-bg" class="absolute inset-0"></div>
+
+          <!-- CSS Perspective Road -->
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 flex h-[48%] justify-center overflow-hidden" style="perspective: 260px;">
+            <div
+              id="walk-road-strip"
+              class="road-strip h-[180%] w-[78%] origin-bottom border-x-2 border-amber-200/30 bg-gradient-to-t from-stone-900 via-stone-800/90 to-stone-700/60"
+              style="transform: rotateX(62deg);"
+            ></div>
+          </div>
+
+          <!-- Approaching Figure / Artifact Encounter -->
+          <div
+            id="walk-encounter-layer"
+            class="absolute inset-0 flex flex-col items-center justify-center pt-4 transition-all duration-300"
+          ></div>
+
+          <!-- Bottom Walk Hint -->
+          <div class="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] font-bold text-amber-100/90">
+            <span class="rounded-full bg-slate-950/65 px-2.5 py-0.5">화면 터치 / Space / ↑ 키로 전진</span>
+            <span id="walk-progress-pill" class="rounded-full bg-slate-950/65 px-2.5 py-0.5">0 / 3 걸음</span>
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onclick="walkForwardStep()"
+            class="theme-badge w-full max-w-xs rounded-xl px-5 py-2.5 text-sm font-black shadow-md transition hover:brightness-110 active:scale-95"
+          >
+            앞으로 걷기 👣
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 12-Column Responsive Layout -->
+    <main class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- LEFT PANEL: Compact Crossword Board -->
+      <section class="flex flex-col gap-3 lg:col-span-5">
+        <div class="parchment-card rounded-2xl border-2 border-amber-400/70 p-3">
+          <div class="mb-2 flex items-center justify-between text-xs font-extrabold text-amber-900">
+            <span>🧩 가로·세로 교차 퍼즐</span>
+            <span id="grid-stats-badge" class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950"></span>
+          </div>
+          <div class="custom-scroll flex justify-center overflow-x-auto py-1">
+            <div id="crossword-grid" class="grid gap-1"></div>
+          </div>
+          <p class="mt-2 text-center text-[11px] font-medium text-amber-900/70">
+            칸을 터치하면 해당 단어가 선택됩니다. 교차 칸 재터치 시 방향 전환!
+          </p>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Active Clue Card + Explanation + Clue Lists -->
+      <section class="flex flex-col gap-3 lg:col-span-7">
+        <div id="active-clue-bar" class="parchment-card rounded-2xl border-2 border-amber-400 p-4 sm:p-5"></div>
+        <div id="explanation-card" class="hidden rounded-2xl border-2 border-emerald-400/70 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 p-4 text-emerald-50 shadow-xl"></div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div class="theme-card rounded-2xl border p-4 text-white shadow-md">
+            <h3 class="mb-2.5 flex items-center justify-between text-sm font-extrabold">
+              <span class="flex items-center gap-2 text-amber-300">
+                <span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span>
+                가로 열쇠 (Across)
+              </span>
+              <span id="across-count" class="text-xs font-bold text-slate-400">0</span>
+            </h3>
+            <div id="clues-across" class="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="theme-card rounded-2xl border p-4 text-white shadow-md">
+            <h3 class="mb-2.5 flex items-center justify-between text-sm font-extrabold">
+              <span class="flex items-center gap-2 text-sky-300">
+                <span class="inline-block h-3 w-3 rounded-full bg-sky-400"></span>
+                세로 열쇠 (Down)
+              </span>
+              <span id="down-count" class="text-xs font-bold text-slate-400">0</span>
+            </h3>
+            <div id="clues-down" class="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-6 text-center text-[11px] font-medium text-slate-300/80">
+      모든 레벨 해금·직위·오답노트·소리 설정은 브라우저(localStorage)에 자동 저장됩니다.
+    </footer>
+  </div>
+
+  <!-- 7. Persistent Wrong Answer Notebook Modal -->
+  <div id="wrong-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4">
+    <div class="anim-fade-up flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-rose-400/60 bg-slate-900 text-white shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-5 py-4">
+        <div>
+          <h2 class="font-serif-kr text-lg font-black text-rose-300">📒 오답노트 (다시 풀기)</h2>
+          <p class="text-xs font-medium text-slate-400">틀리거나 설명·정답을 확인한 문제가 자동 저장됩니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAllWrongNotes()"
+            class="rounded-xl border border-rose-500/40 bg-rose-950/80 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-900"
+          >
+            전체 비우기
+          </button>
+          <button
+            type="button"
+            onclick="closeWrongNoteModal()"
+            class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+      <div id="wrong-note-list" class="custom-scroll space-y-3 overflow-y-auto p-4"></div>
+    </div>
+  </div>
+
+  <!-- Era-Tabbed 100-Level Select Modal -->
+  <div id="level-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4">
+    <div class="anim-fade-up flex max-h-[88vh] w-full max-w-4xl flex-col rounded-3xl border border-amber-400/40 bg-slate-900 text-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 px-5 py-4">
+        <div>
+          <h2 class="font-serif-kr text-lg font-black text-amber-300">100레벨 시대별 여정</h2>
+          <p class="text-xs font-medium text-slate-400">시대 탭을 선택해 원하는 레벨로 이동하세요.</p>
+        </div>
+        <button type="button" onclick="closeLevelModal()" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700">
+          닫기
+        </button>
+      </div>
+      <div id="era-tabs" class="custom-scroll flex gap-1.5 overflow-x-auto border-b border-slate-800 px-4 py-2.5"></div>
+      <div id="level-grid" class="custom-scroll grid grid-cols-2 gap-2 overflow-y-auto p-4 sm:grid-cols-3 lg:grid-cols-5"></div>
+    </div>
+  </div>
+
+  <!-- Level Clear & Rank Promotion Modal -->
+  <div id="promotion-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm">
+    <div class="anim-fade-up parchment-card flex max-h-[88vh] w-full max-w-md flex-col rounded-3xl border-2 border-amber-400 p-5 text-center shadow-2xl">
+      <div class="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-3xl shadow-md">
+        👑
+      </div>
+      <div id="promo-level-label" class="text-xs font-extrabold text-amber-800">Lv.1 통과!</div>
+      <h2 class="font-serif-kr mt-0.5 text-2xl font-black text-slate-900">직위 승진!</h2>
+      <div class="my-3 rounded-2xl border border-amber-300 bg-amber-50 p-3">
+        <div class="text-[11px] font-bold text-amber-700">획득한 새로운 직위</div>
+        <div id="promo-rank-title" class="font-serif-kr mt-0.5 text-xl font-black text-slate-900">견습 기록관</div>
+        <div id="promo-time-text" class="mt-1 text-[11px] font-bold text-slate-500">소요 시간 00:00</div>
+      </div>
+      <div id="promo-summary-list" class="custom-scroll mb-4 space-y-1.5 overflow-y-auto rounded-2xl bg-white/85 p-2.5 text-left"></div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          onclick="closePromotionModal(); openLevelModal();"
+          class="flex-1 rounded-xl border border-slate-300 bg-slate-100 py-3 text-xs font-extrabold text-slate-700 hover:bg-slate-200"
+        >
+          레벨 목록
+        </button>
+        <button
+          id="promo-next-btn"
+          type="button"
+          onclick="goNextLevel()"
+          class="flex-1 rounded-xl bg-slate-900 py-3 text-xs font-extrabold text-amber-300 shadow-md transition hover:bg-slate-800 active:scale-95"
+        >
+          다음 레벨 도전 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 6 Eras, Themes (CSS Variables), BGM Scales & 100 Unique Ranks
+    // =========================================================================
+    const ERA_THEMES = {
+      era1: {
+        id: 'era1', label: '선사·4대 문명', range: [1, 15],
+        bgPage: 'radial-gradient(circle at top, #4a321d 0%, #2b1d12 55%, #160e08 100%)',
+        bgCard: 'rgba(34, 22, 13, 0.94)',
+        border: 'rgba(217, 160, 82, 0.45)',
+        accent: '#f5b342',
+        accentSoft: 'rgba(245, 179, 66, 0.16)',
+        badgeBg: '#c2843e',
+        themeColor: '#2b1d12',
+        scale: [220, 261.63, 293.66, 329.63, 392.00], // Warm A minor pentatonic
+        icon: '🏛️'
+      },
+      era2: {
+        id: 'era2', label: '그리스·로마', range: [16, 30],
+        bgPage: 'radial-gradient(circle at top, #1d3c5e 0%, #0f2438 55%, #07131f 100%)',
+        bgCard: 'rgba(13, 31, 49, 0.94)',
+        border: 'rgba(212, 175, 55, 0.45)',
+        accent: '#d4af37',
+        accentSoft: 'rgba(212, 175, 55, 0.16)',
+        badgeBg: '#d4af37',
+        themeColor: '#0f2438',
+        scale: [261.63, 293.66, 329.63, 392.00, 440.00], // Classical C major pentatonic
+        icon: '🏺'
+      },
+      era3: {
+        id: 'era3', label: '아시아·이슬람·중세', range: [31, 50],
+        bgPage: 'radial-gradient(circle at top, #194035 0%, #102620 55%, #071411 100%)',
+        bgCard: 'rgba(14, 34, 29, 0.94)',
+        border: 'rgba(47, 158, 122, 0.45)',
+        accent: '#34d399',
+        accentSoft: 'rgba(52, 211, 153, 0.16)',
+        badgeBg: '#2f9e7a',
+        themeColor: '#102620',
+        scale: [246.94, 293.66, 329.63, 369.99, 440.00], // Modal jade
+        icon: '🕌'
+      },
+      era4: {
+        id: 'era4', label: '르네상스·대항해', range: [51, 65],
+        bgPage: 'radial-gradient(circle at top, #4f1d35 0%, #2c1422 55%, #160911 100%)',
+        bgCard: 'rgba(40, 18, 31, 0.94)',
+        border: 'rgba(224, 159, 62, 0.48)',
+        accent: '#e09f3e',
+        accentSoft: 'rgba(224, 159, 62, 0.16)',
+        badgeBg: '#e09f3e',
+        themeColor: '#2c1422',
+        scale: [293.66, 329.63, 392.00, 440.00, 523.25], // Regal Renaissance
+        icon: '⛵'
+      },
+      era5: {
+        id: 'era5', label: '시민·산업혁명', range: [66, 80],
+        bgPage: 'radial-gradient(circle at top, #2c384a 0%, #18202c 55%, #0c1017 100%)',
+        bgCard: 'rgba(22, 29, 40, 0.94)',
+        border: 'rgba(176, 137, 104, 0.48)',
+        accent: '#d6a479',
+        accentSoft: 'rgba(214, 164, 121, 0.16)',
+        badgeBg: '#b08968',
+        themeColor: '#18202c',
+        scale: [196.00, 220.00, 261.63, 293.66, 329.63], // Industrial bronze
+        icon: '⚙️'
+      },
+      era6: {
+        id: 'era6', label: '세계대전·현대사', range: [81, 100],
+        bgPage: 'radial-gradient(circle at top, #172554 0%, #0b1120 55%, #04070e 100%)',
+        bgCard: 'rgba(11, 17, 32, 0.94)',
+        border: 'rgba(56, 189, 248, 0.42)',
+        accent: '#38bdf8',
+        accentSoft: 'rgba(56, 189, 248, 0.16)',
+        badgeBg: '#38bdf8',
+        themeColor: '#0b1120',
+        scale: [261.63, 311.13, 349.23, 392.00, 466.16], // Modern ambient
+        icon: '🌐'
+      }
+    };
+
+    function getEraByLevel(lv) {
+      for (const k of Object.keys(ERA_THEMES)) {
+        const [min, max] = ERA_THEMES[k].range;
+        if (lv >= min && lv <= max) return ERA_THEMES[k];
+      }
+      return ERA_THEMES.era1;
+    }
+
+    function applyEraTheme(eraId) {
+      const t = ERA_THEMES[eraId] || ERA_THEMES.era1;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-page', t.bgPage);
+      root.setProperty('--bg-card', t.bgCard);
+      root.setProperty('--border-theme', t.border);
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--accent-soft', t.accentSoft);
+      root.setProperty('--badge-bg', t.badgeBg);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', t.themeColor);
+    }
+
+    const RANKS = [
+      '견습 기록관','점토판 필사생','파피루스 수습생','신전 문헌지기','청동기 서기',
+      '나일강 관찰자','강변 문명 탐사자','왕릉 기록원','점토판 해석관','황하 연대기생',
+      '갑골문 수련생','청동 정 주인','제후국 서기관','고대 지리학도','문명 개척자',
+      '아고라 청중','폴리스 기록원','아테네 변론가','스파르타 훈련생','올림피아 해설자',
+      '헬레니즘 여행자','알렉산드리아 학도','로마 평민 대표','원로원 서기관','집정관 보좌관',
+      '팍스 로마나 기자','로마법 해석관','수도교 설계사','고전 세계 석학','지중해 대사관',
+      '실크로드 행상','바그다드 학도','지혜의 집 서기','연대기 편수관','당나라 율령생',
+      '장안 문헌지기','송나라 활자공','동방 견문 기자','초원 역참 지기','몽골 제국 통역관',
+      '수도원 필사장','장원 관리인','기사단 기록관','십자군 연대기생','길드 서기장',
+      '스콜라 철학도','고딕 대성당 학자','왕실 연대기장','중세 문헌 수호자','유라시아 안내인',
+      '인문주의 문인','피렌체 후원가','르네상스 화가 친구','활판 인쇄 기사','종교개혁 논객',
+      '지동설 관측자','대항해 항법사','희망봉 탐험가','신대륙 지도제작가','태평양 일주 항해사',
+      '은광 무역 서기관','절대왕정 기록관','베르사유 해설사','계몽 사상가','대항해 총감',
+      '권리장전 서기관','의회 민주 연구가','독립선언 필사자','삼권분립 학자','시민혁명 논객',
+      '인권선언 해설가','나폴레옹 법전 연구가','증기기관 기술자','산업혁명 발명가','철도 시대 개척자',
+      '차티스트 응원단','통일 외교관','남북전쟁 기록원','근대 외교 서기관','근대사 연구원',
+      '제국사 분석관','평화회의 기록장','베르사유 관찰자','대공황 경제 연구가','뉴딜 정책 해설사',
+      '반파시즘 기록원','세계대전 연대기장','국제연합 서기관','냉전 외교 연구원','베를린 장벽 증인',
+      '현대사 석학','기후협약 해설가','세계화 탐구자','문명사 편찬관','인류사 기록총감',
+      '시간의 수호자','역사 박물관장','세계사 대현자','천년 연대기장','세계사 마스터'
+    ];
+
+    // =========================================================================
+    // 2. Hangul Initial Consonant (초성) Extractor
+    // =========================================================================
+    const CHOSEONG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getChoseong(str) {
+      return Array.from(String(str || '')).map(ch => {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          return CHOSEONG_LIST[Math.floor((code - 0xAC00) / 588)];
+        }
+        return ch;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 3. Verified 10-Word Sets (Lv.1, 2, 3, 16, 31, 51, 66, 81) + Era Pools
+    // =========================================================================
+    const VERIFIED_LEVELS = {
+      1: { title: '선사 시대와 메소포타미아', words: [
+        { answer: '구석기시대', clue: '뗀석기를 사용하고 사냥과 채집을 하며 이동 생활을 한 시대입니다.', explanation: '동굴이나 막집에 살며 무리 지어 생활했습니다.' },
+        { answer: '신석기시대', clue: '간석기와 토기를 제작하고 농경과 목축이 시작된 시대입니다.', explanation: '정착 생활과 움집, 촌락 사회가 형성되었습니다.' },
+        { answer: '청동기시대', clue: '사유 재산과 계급이 생겨나고 최초의 국가가 등장한 시대입니다.', explanation: '비파형 동검, 고인돌 등이 대표 유물입니다.' },
+        { answer: '메소포타미아', clue: '티그리스강과 유프라테스강 사이에서 발달한 최초의 문명입니다.', explanation: '개방적 지형으로 잦은 침입이 있어 현세적 문화가 발달했습니다.' },
+        { answer: '쐐기문자', clue: '수메르인들이 점토판에 갈대 펜으로 새긴 문자입니다.', explanation: '인류 최초의 문자 체계 중 하나로 기록 문화의 시초입니다.' },
+        { answer: '지구라트', clue: '메소포타미아의 도시 국가마다 세운 계단식 신전입니다.', explanation: '신의 거처이자 행정·경제의 중심지였습니다.' },
+        { answer: '함무라비법전', clue: '바빌로니아 왕국이 편찬한 "눈에는 눈, 이에는 이" 법전입니다.', explanation: '신분에 따라 형벌이 다르게 적용된 고대 성문 법전입니다.' },
+        { answer: '태음력', clue: '메소포타미아에서 달의 움직임을 기준으로 만든 달력입니다.', explanation: '60진법과 함께 오늘날 시간 계산에 영향을 주었습니다.' },
+        { answer: '길가메시서사시', clue: '메소포타미아에서 전해 내려오는 인류 최고(最古)의 서사시입니다.', explanation: '대홍수 이야기 등 고대인의 내세관을 담고 있습니다.' },
+        { answer: '수메르인', clue: '메소포타미아 남부에 최초의 도시 국가를 건설한 민족입니다.', explanation: '쐐기문자, 60진법, 바퀴 등을 발명했습니다.' }
+      ]},
+      2: { title: '이집트와 인도·중국 문명', words: [
+        { answer: '나일강', clue: '매년 규칙적으로 범람해 이집트 문명을 키운 강입니다.', explanation: '기름진 흙 덕분에 농업과 측량술이 발달했습니다.' },
+        { answer: '파라오', clue: '고대 이집트에서 신의 아들로 여겨진 절대 군주입니다.', explanation: '정치와 종교의 권력을 모두 쥔 신정 정치를 펼쳤습니다.' },
+        { answer: '피라미드', clue: '이집트 파라오의 거대한 무덤으로 영혼 불멸 사상을 보여줍니다.', explanation: '미라, 사자의 서와 함께 내세적 세계관의 상징입니다.' },
+        { answer: '파피루스', clue: '이집트에서 갈대 줄기를 얇게 펴서 만든 종이입니다.', explanation: '다양한 문헌과 사자의 서를 기록하는 데 쓰였습니다.' },
+        { answer: '태양력', clue: '이집트인들이 나일강의 범람 주기를 계산해 만든 달력입니다.', explanation: '1년 365일 체계로 현대 달력의 기원이 되었습니다.' },
+        { answer: '카스트제', clue: '고대 인도의 아리아인이 원주민을 지배하며 만든 신분 제도입니다.', explanation: '브라만·크샤트리아·바이샤·수드라의 4계급으로 나뉩니다.' },
+        { answer: '하라파', clue: '인더스 문명의 대표적인 계획 도시 유적입니다.', explanation: '벽돌 건물, 하수 시설, 공중목욕탕 등을 갖추었습니다.' },
+        { answer: '갑골문자', clue: '상(은)나라에서 점을 친 내용을 거북 등껍질에 새긴 문자입니다.', explanation: '오늘날 한자의 기원이 된 상형 문자입니다.' },
+        { answer: '봉건제', clue: '주나라가 넓은 영토를 다스리기 위해 시행한 혈연 중심 제도입니다.', explanation: '왕족과 공신을 제후로 삼아 지방을 다스리게 했습니다.' },
+        { answer: '제자백가', clue: '춘추 전국 시대에 혼란 극복을 위해 등장한 다양한 사상가들입니다.', explanation: '유가·법가·도가·묵가 등이 대표적입니다.' }
+      ]},
+      3: { title: '진·한 제국과 동아시아', words: [
+        { answer: '진시황', clue: '중국을 최초로 통일하고 화폐·문자·도량형을 통일한 황제입니다.', explanation: '법가 사상을 바탕으로 군현제를 전국에 실시했습니다.' },
+        { answer: '만리장성', clue: '진시황이 흉노의 침입을 막기 위해 북방에 쌓은 성벽입니다.', explanation: '북방 유목 민족을 방어하는 거대한 방어선입니다.' },
+        { answer: '병마용갱', clue: '진시황릉 주변에서 발굴된 수많은 흙 병사 유적입니다.', explanation: '황제의 강력한 권력과 사후 세계관을 보여줍니다.' },
+        { answer: '비단길', clue: '한 무제가 장건을 서역에 파견하며 개척된 동서 육상 무역로입니다.', explanation: '비단, 도자기, 불교 등이 오고 간 문명의 통로입니다.' },
+        { answer: '유교', clue: '한 무제 때 동중서의 건의로 통치 이념이 된 사상입니다.', explanation: '효와 예의를 중시하며 동아시아 문화권의 기초가 되었습니다.' },
+        { answer: '사마천', clue: '기전체 형식으로 역사서 『사기』를 저술한 한나라의 역사가입니다.', explanation: '후대 동아시아 정사 편찬의 모범이 되었습니다.' },
+        { answer: '채륜', clue: '후한 시대에 제지법을 개량해 종이 보급을 이끈 인물입니다.', explanation: '기록과 학문 발전에 획기적인 기여를 했습니다.' },
+        { answer: '군현제', clue: '황제가 지방에 관리를 직접 파견해 다스리는 중앙 집권 제도입니다.', explanation: '진나라가 전국적으로 시행한 통치 체제입니다.' },
+        { answer: '장건', clue: '한 무제의 명으로 대월지에 파견되어 서역 길을 연 인물입니다.', explanation: '비단길 개척의 결정적 계기를 만들었습니다.' },
+        { answer: '한무제', clue: '고조선과 흉노를 공격하고 유교를 국교화한 한나라의 전성기 황제입니다.', explanation: '소금과 철의 전매제를 실시해 재정을 확보했습니다.' }
+      ]},
+      16: { title: '그리스 폴리스와 로마', words: [
+        { answer: '폴리스', clue: '고대 그리스에 형성된 아테네·스파르타 같은 도시 국가입니다.', explanation: '아크로폴리스와 광장 아고라를 중심으로 발달했습니다.' },
+        { answer: '페리클레스', clue: '아테네의 직접 민주 정치를 전성기로 이끈 정치가입니다.', explanation: '민회의 권한을 강화하고 공직 수당제를 실시했습니다.' },
+        { answer: '도편추방제', clue: '참주의 출현을 막기 위해 도편에 이름을 적어 추방한 제도입니다.', explanation: '클레이스테네스가 민주 정치를 지키기 위해 도입했습니다.' },
+        { answer: '파르테논신전', clue: '아테네 아크로폴리스에 세워진 수호신 아테나의 신전입니다.', explanation: '그리스의 조화와 균형미를 대표하는 건축물입니다.' },
+        { answer: '알렉산드로스', clue: '동방 원정으로 페르시아를 정복한 마케도니아의 왕입니다.', explanation: '그리스와 오리엔트 문화가 융합된 헬레니즘 문화를 열었습니다.' },
+        { answer: '포에니전쟁', clue: '카르타고와 로마가 지중해 패권을 두고 벌인 전쟁입니다.', explanation: '로마가 승리하며 지중해 세계를 장악했습니다.' },
+        { answer: '카이사르', clue: '로마 공화정 말기 종신 독재관이 되었던 영웅입니다.', explanation: '갈리아 원정과 율리우스력 제정으로 유명합니다.' },
+        { answer: '아우구스투스', clue: '로마 제정 시대를 연 초대 황제입니다.', explanation: '200년에 걸친 평화로운 시대(팍스 로마나)의 기초를 닦았습니다.' },
+        { answer: '콜로세움', clue: '로마 제정 시대에 세워진 거대한 원형 경기장입니다.', explanation: '검투사 경기 등 시민들의 오락 행사가 열렸습니다.' },
+        { answer: '콘스탄티누스', clue: '313년 밀라노 칙령으로 크리스트교를 공인한 로마 황제입니다.', explanation: '콘스탄티노폴리스로 수도를 옮겼습니다.' }
+      ]},
+      31: { title: '이슬람·중세 유럽·동아시아', words: [
+        { answer: '무함마드', clue: '7세기 아라비아반도에서 이슬람교를 창시한 예언자입니다.', explanation: '유일신 알라를 믿으며 평등과 구제를 강조했습니다.' },
+        { answer: '쿠란', clue: '이슬람교의 경전으로 아랍어 사용과 결속을 이끌었습니다.', explanation: '무함마드가 알라로부터 받은 계시를 기록한 책입니다.' },
+        { answer: '헤지라', clue: '622년 무함마드가 메카에서 메디나로 이주한 사건입니다.', explanation: '이슬람력의 원년이 된 중요한 전환점입니다.' },
+        { answer: '아바스왕조', clue: '바그다드를 수도로 삼아 ‘지혜의 집’을 세운 이슬람 왕조입니다.', explanation: '탈라스 전투 승리 후 제지법을 서양에 전파했습니다.' },
+        { answer: '봉건제', clue: '중세 서유럽의 주종 관계와 장원제가 결합된 제도입니다.', explanation: '쌍무적 계약 관계를 바탕으로 유지되었습니다.' },
+        { answer: '십자군전쟁', clue: '성지 예루살렘 회복을 위해 서유럽이 일으킨 원정 전쟁입니다.', explanation: '교황권이 약화되고 동방 무역이 활발해졌습니다.' },
+        { answer: '길드', clue: '중세 유럽 도시에서 상인과 수공업자들이 만든 동업 조합입니다.', explanation: '회원 이익을 보호하고 도시 자치 발전에 기여했습니다.' },
+        { answer: '대운하', clue: '수나라가 화북과 강남의 물자를 연결하려 건설한 물길입니다.', explanation: '중국 남북의 경제·문화 통합에 크게 기여했습니다.' },
+        { answer: '삼성육부', clue: '당나라가 정비한 중앙 정치 통치 조직입니다.', explanation: '발해와 고려 등 주변 동아시아 국가에 영향을 주었습니다.' },
+        { answer: '칭기즈칸', clue: '13세기 초 몽골 부족을 통일하고 대제국의 기틀을 닦은 인물입니다.', explanation: '역참제를 정비해 동서 교류를 크게 발전시켰습니다.' }
+      ]},
+      51: { title: '르네상스와 대항해 시대', words: [
+        { answer: '르네상스', clue: '14세기 이탈리아에서 시작된 고전 문화 부흥 운동입니다.', explanation: '신 중심에서 인간 중심(인문주의)으로 전환되었습니다.' },
+        { answer: '인문주의', clue: '르네상스 시대 인간의 존엄성과 개성을 중시한 사상입니다.', explanation: '그리스·로마 고전 문학을 연구하며 확산되었습니다.' },
+        { answer: '다빈치', clue: '「모나리자」와 「최후의 만찬」을 남긴 천재 예술가입니다.', explanation: '미술뿐 아니라 과학·건축 등 다방면에서 활약했습니다.' },
+        { answer: '구텐베르크', clue: '유럽에서 금속 활판 인쇄술을 개발해 지식 보급을 이끈 인물입니다.', explanation: '성서와 인문주의 사상의 확산에 큰 역할을 했습니다.' },
+        { answer: '루터', clue: '1517년 95개조 반박문을 발표하며 종교 개혁을 시작한 인물입니다.', explanation: '오직 믿음과 성서를 강조하며 면벌부 판매를 비판했습니다.' },
+        { answer: '칼뱅', clue: '예정설을 주장하며 스위스에서 종교 개혁을 이끈 인물입니다.', explanation: '상공업자의 지지를 받으며 자본주의 발전에 영향을 주었습니다.' },
+        { answer: '콜럼버스', clue: '1492년 대서양을 건너 아메리카에 도착한 탐험가입니다.', explanation: '에스파냐 왕실의 후원으로 신항로 개척에 나섰습니다.' },
+        { answer: '바스쿠다가마', clue: '1498년 아프리카 최남단을 돌아 인도에 도착한 탐험가입니다.', explanation: '유럽과 인도를 잇는 직항로를 개척했습니다.' },
+        { answer: '마젤란', clue: '그의 함대가 최초로 세계 일주에 성공하며 지구 구형설을 입증했습니다.', explanation: '대서양을 건너 태평양으로 항해했습니다.' },
+        { answer: '코페르니쿠스', clue: '지구가 태양 주위를 돈다는 지동설을 주장한 천문학자입니다.', explanation: '중세의 천동설을 뒤집고 과학 혁명의 불씨를 지폈습니다.' }
+      ]},
+      66: { title: '시민 혁명과 산업 혁명', words: [
+        { answer: '명예혁명', clue: '1688년 영국에서 유혈 없이 의회 중심 정치를 확립한 혁명입니다.', explanation: '권리 장전이 승인되며 입헌 군주제의 기틀이 마련되었습니다.' },
+        { answer: '독립선언문', clue: '미국 독립 전쟁 중 국민 주권과 저항권을 명시한 문서입니다.', explanation: '토머스 제퍼슨이 기초했으며 자유와 평등을 담았습니다.' },
+        { answer: '바스티유감옥', clue: '1789년 파리 시민들이 습격하며 프랑스 혁명이 시작된 곳입니다.', explanation: '7월 14일은 프랑스의 대표 국경일이 되었습니다.' },
+        { answer: '인권선언', clue: '프랑스 혁명 중 발표된 자유·평등·국민 주권 원칙의 선언입니다.', explanation: '구체제의 모순을 폐지하고 현대 인권 선언의 모델이 되었습니다.' },
+        { answer: '나폴레옹', clue: '법전을 편찬하고 유럽에 자유주의와 민족주의를 전파한 인물입니다.', explanation: '나폴레옹 법전은 근대 시민법의 모범이 되었습니다.' },
+        { answer: '산업혁명', clue: '18세기 후반 영국에서 시작된 공장제 기계 공업의 대변화입니다.', explanation: '도시화와 자본주의 발달을 가속화했습니다.' },
+        { answer: '제임스와트', clue: '산업 혁명의 핵심 동력인 증기 기관을 크게 개량한 발명가입니다.', explanation: '기계의 자동화와 대량 생산을 가능하게 했습니다.' },
+        { answer: '러다이트운동', clue: '영국 노동자들이 실업의 원인을 기계로 보고 파괴한 운동입니다.', explanation: '초기 산업 혁명의 열악한 노동 현실을 보여줍니다.' },
+        { answer: '차티스트운동', clue: '영국 노동자들이 보통 선거권을 요구하며 청원한 운동입니다.', explanation: '인민 헌장을 내걸고 선거법 개정에 영향을 주었습니다.' },
+        { answer: '비스마르크', clue: '‘철혈 정책’으로 독일 통일을 주도한 프로이센의 재상입니다.', explanation: '1871년 독일 제국 수립의 결정적 역할을 했습니다.' }
+      ]},
+      81: { title: '세계 대전과 현대 세계', words: [
+        { answer: '사라예보사건', clue: '1914년 오스트리아 황태자 부부가 암살된 제1차 세계 대전의 도화선입니다.', explanation: '삼국 동맹과 삼국 협상의 대립이 폭발했습니다.' },
+        { answer: '베르사유조약', clue: '제1차 세계 대전 후 독일에 막대한 배상금을 부과한 강화 조약입니다.', explanation: '독일 국민의 불만을 키워 나치당 집권의 배경이 되었습니다.' },
+        { answer: '민족자결주의', clue: '미국 윌슨 대통령이 제시한 민족 자주권 원칙입니다.', explanation: '한국의 3·1 운동과 중국의 5·4 운동에 영향을 주었습니다.' },
+        { answer: '대공황', clue: '1929년 미국 증시 폭락으로 시작된 전 세계 경제 위기입니다.', explanation: '대규모 실업과 블록 경제가 강화되었습니다.' },
+        { answer: '뉴딜정책', clue: '대공황 극복을 위해 루스벨트 대통령이 추진한 국가 개입 정책입니다.', explanation: '공공사업 확대와 사회 보장 제도를 강화했습니다.' },
+        { answer: '국제연합', clue: '제2차 세계 대전 후 세계 평화 유지를 위해 창설된 기구입니다.', explanation: '국제 연맹의 한계를 보완해 평화 유지군을 운영합니다.' },
+        { answer: '간디', clue: '인도의 독립을 위해 비폭력·불복종 운동을 이끈 지도자입니다.', explanation: '소금 행진 등으로 평화적 저항의 상징이 되었습니다.' },
+        { answer: '베를린장벽', clue: '독일 분단의 상징으로 1989년 시민들에 의해 무너진 장벽입니다.', explanation: '붕괴 이후 독일 통일과 냉전 종식의 상징이 되었습니다.' },
+        { answer: '유럽연합', clue: '유럽 국가들이 경제·정치 통합을 위해 출범시킨 연합체입니다.', explanation: '유로화 도입과 역내 협력을 강화했습니다.' },
+        { answer: '세계무역기구', clue: '자유 무역 확대를 위해 1995년 출범한 국제 기구입니다.', explanation: '국가 간 무역 분쟁을 조정하고 관세 장벽을 낮춥니다.' }
+      ]}
+    };
+
+    const ERA_FALLBACK_SOURCE = {
+      era1: [...VERIFIED_LEVELS[1].words, ...VERIFIED_LEVELS[2].words, ...VERIFIED_LEVELS[3].words],
+      era2: VERIFIED_LEVELS[16].words,
+      era3: VERIFIED_LEVELS[31].words,
+      era4: VERIFIED_LEVELS[51].words,
+      era5: VERIFIED_LEVELS[66].words,
+      era6: VERIFIED_LEVELS[81].words
+    };
+
+    function getLevelData(lv) {
+      const era = getEraByLevel(lv);
+      if (VERIFIED_LEVELS[lv]) {
+        return { level: lv, title: VERIFIED_LEVELS[lv].title, eraId: era.id, eraLabel: era.label, words: VERIFIED_LEVELS[lv].words };
+      }
+      const pool = ERA_FALLBACK_SOURCE[era.id] || VERIFIED_LEVELS[1].words;
+      const offset = (lv * 3) % pool.length;
+      const picked = [];
+      for (let i = 0; i < 10; i++) {
+        picked.push(pool[(offset + i) % pool.length]);
+      }
+      return {
+        level: lv,
+        title: `${era.label} 탐험 ${lv}장`,
+        eraId: era.id,
+        eraLabel: era.label,
+        words: picked
+      };
+    }
+
+    const LEVELS = Array.from({ length: 100 }, (_, i) => getLevelData(i + 1));
+
+    // =========================================================================
+    // 4. Collision-Free Auto-Placement Crossword Engine
+    // =========================================================================
+    function getBounds(grid) {
+      let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+      for (const k of grid.keys()) {
+        const [r, c] = k.split(',').map(Number);
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+        if (c < minC) minC = c;
+        if (c > maxC) maxC = c;
+      }
+      return isFinite(minR) ? { minR, maxR, minC, maxC } : { minR: 0, maxR: 0, minC: 0, maxC: 0 };
+    }
+
+    function generateCrossword(levelData) {
+      const words = levelData.words.map((w, idx) => ({
+        ...w,
+        id: `lv${levelData.level}_w${idx + 1}`,
+        chars: Array.from(w.answer)
+      }));
+
+      const sorted = [...words].sort((a, b) => b.chars.length - a.chars.length);
+      const grid = new Map();
+      const placed = [];
+      const key = (r, c) => `${r},${c}`;
+
+      function canPlace(chars, row, col, dir) {
+        const dr = dir === 'across' ? 0 : 1;
+        const dc = dir === 'across' ? 1 : 0;
+        if (grid.has(key(row - dr, col - dc))) return false;
+        if (grid.has(key(row + dr * chars.length, col + dc * chars.length))) return false;
+
+        let intersections = 0;
+        for (let i = 0; i < chars.length; i++) {
+          const r = row + dr * i;
+          const c = col + dc * i;
+          const existing = grid.get(key(r, c));
+          if (existing) {
+            if (existing.char !== chars[i]) return false;
+            if (dir === 'across' && existing.across) return false;
+            if (dir === 'down' && existing.down) return false;
+            intersections++;
+          } else {
+            const nr1 = r + (dir === 'across' ? -1 : 0);
+            const nc1 = c + (dir === 'across' ? 0 : -1);
+            const nr2 = r + (dir === 'across' ? 1 : 0);
+            const nc2 = c + (dir === 'across' ? 0 : 1);
+            if (grid.has(key(nr1, nc1)) || grid.has(key(nr2, nc2))) return false;
+          }
+        }
+        return { ok: true, intersections };
+      }
+
+      function placeWord(word, row, col, dir) {
+        const dr = dir === 'across' ? 0 : 1;
+        const dc = dir === 'across' ? 1 : 0;
+        word.chars.forEach((ch, i) => {
+          const r = row + dr * i;
+          const c = col + dc * i;
+          const k = key(r, c);
+          const cur = grid.get(k) || { char: ch, across: false, down: false };
+          cur.char = ch;
+          if (dir === 'across') cur.across = true;
+          else cur.down = true;
+          grid.set(k, cur);
+        });
+        placed.push({ ...word, row, col, direction: dir });
+      }
+
+      if (sorted.length > 0) placeWord(sorted[0], 0, 0, 'across');
+
+      const unplaced = [];
+      for (let wi = 1; wi < sorted.length; wi++) {
+        const w = sorted[wi];
+        let best = null;
+        for (const p of placed) {
+          const tryDir = p.direction === 'across' ? 'down' : 'across';
+          for (let pi = 0; pi < p.chars.length; pi++) {
+            const pr = p.row + (p.direction === 'across' ? 0 : pi);
+            const pc = p.col + (p.direction === 'across' ? pi : 0);
+            for (let ci = 0; ci < w.chars.length; ci++) {
+              if (w.chars[ci] !== p.chars[pi]) continue;
+              const sr = pr - (tryDir === 'across' ? 0 : ci);
+              const sc = pc - (tryDir === 'across' ? ci : 0);
+              const res = canPlace(w.chars, sr, sc, tryDir);
+              if (res && res.ok && (!best || res.intersections > best.intersections)) {
+                best = { row: sr, col: sc, dir: tryDir, intersections: res.intersections };
+              }
+            }
+          }
+        }
+        if (best) placeWord(w, best.row, best.col, best.dir);
+        else unplaced.push(w);
+      }
+
+      let bounds = getBounds(grid);
+      for (const w of unplaced) {
+        placeWord(w, bounds.maxR + 2, bounds.minC, 'across');
+        bounds = getBounds(grid);
+      }
+
+      bounds = getBounds(grid);
+      const rows = bounds.maxR - bounds.minR + 1;
+      const cols = bounds.maxC - bounds.minC + 1;
+      const normalizedWords = placed.map(w => ({
+        ...w,
+        row: w.row - bounds.minR,
+        col: w.col - bounds.minC
+      }));
+
+      normalizedWords.sort((a, b) => (a.row - b.row) || (a.col - b.col) || (a.direction === 'across' ? -1 : 1));
+      const startMap = new Map();
+      let numCounter = 1;
+      normalizedWords.forEach(w => {
+        const sk = `${w.row},${w.col}`;
+        if (!startMap.has(sk)) startMap.set(sk, numCounter++);
+        w.num = startMap.get(sk);
+      });
+
+      const cellMap = {};
+      normalizedWords.forEach(w => {
+        w.chars.forEach((ch, i) => {
+          const r = w.row + (w.direction === 'across' ? 0 : i);
+          const c = w.col + (w.direction === 'across' ? i : 0);
+          const ck = `${r},${c}`;
+          if (!cellMap[ck]) cellMap[ck] = { char: ch, wordIds: [], numbers: [] };
+          cellMap[ck].wordIds.push(w.id);
+          if (i === 0 && !cellMap[ck].numbers.includes(w.num)) cellMap[ck].numbers.push(w.num);
+        });
+      });
+
+      return { rows, cols, words: normalizedWords, cellMap };
+    }
+
+    // =========================================================================
+    // 5. Confetti Canvas Engine
+    // =========================================================================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let confettiAnimId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstConfetti() {
+      const colors = ['#fbbf24', '#f59e0b', '#fef3c7', '#38bdf8', '#fde047', '#34d399', '#ffffff'];
+      for (let i = 0; i < 68; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 1.18) * 13,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 13,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimId) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.34;
+        p.rotation += p.vr;
+        p.alpha -= 0.015;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      particles = particles.filter(p => p.alpha > 0 && p.y < canvas.height + 24);
+      if (particles.length > 0) {
+        confettiAnimId = requestAnimationFrame(loopConfetti);
+      } else {
+        confettiAnimId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 6. Web Audio API Sound Engine (Trumpet Fanfare + Soft BGM + Voice)
+    // =========================================================================
+    const SOUND_KEY = 'wh100_sound';
+    const BGM_KEY = 'wh100_bgm';
+
+    let soundEnabled = true;
+    let bgmEnabled = true;
+    try {
+      if (localStorage.getItem(SOUND_KEY) === 'off') soundEnabled = false;
+      if (localStorage.getItem(BGM_KEY) === 'off') bgmEnabled = false;
+    } catch (e) {}
+
+    let audioCtx = null;
+    let bgmTimerId = null;
+    let bgmStepIndex = 0;
+    let bgmDucked = false;
+
+    function getAudioCtx(forceCreate = false) {
+      if (!forceCreate && !soundEnabled && !bgmEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('sound-toggle-btn');
+      if (!btn) return;
+      btn.innerHTML = soundEnabled ? '🔊 소리 ON' : '🔇 소리 OFF';
+      btn.className = soundEnabled
+        ? 'flex items-center gap-1 rounded-xl border border-amber-300/40 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-amber-200 transition hover:bg-slate-800 active:scale-95'
+        : 'flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950/70 px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 active:scale-95';
+    }
+
+    function updateBgmButton() {
+      const btn = document.getElementById('bgm-toggle-btn');
+      if (!btn) return;
+      btn.innerHTML = bgmEnabled ? '🎵 BGM ON' : '🔇 BGM OFF';
+      btn.className = bgmEnabled
+        ? 'flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-emerald-200 transition hover:bg-slate-800 active:scale-95'
+        : 'flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950/70 px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 active:scale-95';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (e) {}
+      updateSoundButton();
+      if (soundEnabled) {
+        getAudioCtx(true);
+        playBrassNote(523.25, 0, 0.16, 0.14);
+      }
+    }
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      try { localStorage.setItem(BGM_KEY, bgmEnabled ? 'on' : 'off'); } catch (e) {}
+      updateBgmButton();
+      if (bgmEnabled) {
+        getAudioCtx(true);
+        startBgmLoop();
+        playBgmStep();
+      } else {
+        stopBgmLoop();
+      }
+    }
+
+    function playBgmStep() {
+      if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
+      const era = getEraByLevel(state.currentLevel);
+      const scale = era.scale || ERA_THEMES.era1.scale;
+      const freq = scale[bgmStepIndex % scale.length];
+      bgmStepIndex++;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const peak = bgmDucked ? 0.008 : 0.032;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+    }
+
+    function startBgmLoop() {
+      if (bgmTimerId) return;
+      bgmTimerId = setInterval(playBgmStep, 1150);
+    }
+
+    function stopBgmLoop() {
+      if (bgmTimerId) {
+        clearInterval(bgmTimerId);
+        bgmTimerId = null;
+      }
+    }
+
+    function duckBgm(ms = 1400) {
+      bgmDucked = true;
+      setTimeout(() => { bgmDucked = false; }, ms);
+    }
+
+    function playBrassNote(freq, startOffset, duration, peakGain = 0.18) {
+      const ctxA = getAudioCtx();
+      if (!ctxA || !soundEnabled) return;
+      const now = ctxA.currentTime + startOffset;
+
+      const masterGain = ctxA.createGain();
+      const filter = ctxA.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.Q.setValueAtTime(2.0, now);
+      filter.frequency.setValueAtTime(freq * 1.1, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 6.0, 4600), now + 0.045);
+      filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 3.0, 2400), now + duration * 0.85);
+
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(peakGain, now + 0.03);
+      masterGain.gain.setValueAtTime(peakGain * 0.8, now + Math.max(0.06, duration * 0.7));
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      [-5, 0, 5].forEach((detuneCents, idx) => {
+        const osc = ctxA.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.detune.setValueAtTime(detuneCents, now);
+        const vGain = ctxA.createGain();
+        vGain.gain.setValueAtTime(idx === 1 ? 0.5 : 0.25, now);
+        osc.connect(vGain);
+        vGain.connect(filter);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      });
+
+      filter.connect(masterGain);
+      masterGain.connect(ctxA.destination);
+    }
+
+    function playTrumpetFanfare(isLevelClear = false) {
+      if (!soundEnabled) return;
+      duckBgm(isLevelClear ? 3200 : 1400);
+      if (!isLevelClear) {
+        // Word solve trumpet fanfare: C4 -> E4 -> G4 -> C5
+        playBrassNote(261.63, 0.00, 0.14, 0.15);
+        playBrassNote(329.63, 0.11, 0.14, 0.16);
+        playBrassNote(392.00, 0.22, 0.14, 0.17);
+        playBrassNote(261.63, 0.34, 0.65, 0.10);
+        playBrassNote(329.63, 0.34, 0.65, 0.10);
+        playBrassNote(392.00, 0.34, 0.65, 0.11);
+        playBrassNote(523.25, 0.34, 0.70, 0.18);
+      } else {
+        // Grand coronation fanfare: G4 -> G4 -> G4 -> C5 -> E5 -> G5
+        playBrassNote(392.00, 0.00, 0.13, 0.16);
+        playBrassNote(392.00, 0.15, 0.13, 0.16);
+        playBrassNote(392.00, 0.30, 0.13, 0.17);
+        playBrassNote(523.25, 0.46, 0.28, 0.19);
+        playBrassNote(130.81, 0.46, 0.85, 0.14);
+        playBrassNote(659.25, 0.74, 0.26, 0.19);
+        playBrassNote(196.00, 0.74, 0.90, 0.13);
+        playBrassNote(261.63, 1.00, 1.15, 0.11);
+        playBrassNote(392.00, 1.00, 1.15, 0.12);
+        playBrassNote(523.25, 1.00, 1.15, 0.13);
+        playBrassNote(783.99, 1.00, 1.25, 0.20);
+      }
+    }
+
+    function playWrongThud() {
+      if (!soundEnabled) return;
+      const ctxA = getAudioCtx();
+      if (!ctxA) return;
+      const now = ctxA.currentTime;
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(92, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function playClearVoice() {
+      if (!soundEnabled) return;
+      duckBgm(1800);
+
+      // [CUSTOM AUDIO SWAP OPTION]
+      // 추후 직접 녹음하거나 정식 라이선스를 확보한 cheering.mp3 파일을 사용할 때는
+      // 아래 3줄의 주석을 해제하고 아래 speechSynthesis 블록을 주석 처리하세요.
+      // const voiceAudio = new Audio('cheering.mp3');
+      // voiceAudio.volume = 0.95;
+      // voiceAudio.play().catch(() => {});
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance('잘한다~');
+          utter.lang = 'ko-KR';
+          utter.rate = 0.96;
+          utter.pitch = 1.18;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 7. Persistence, State & Core Helpers
+    // =========================================================================
+    const STORAGE_KEY = 'world_history_master_100_v1';
+    const WRONG_NOTES_KEY = 'wh100_wrong_notes';
+
+    let saved = {
+      unlockedLevel: 1,
+      currentRank: RANKS[0],
+      clearedLevels: {}
+    };
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saved = {
+            unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedLevel) || 1)),
+            currentRank: parsed.currentRank || RANKS[0],
+            clearedLevels: parsed.clearedLevels && typeof parsed.clearedLevels === 'object' ? parsed.clearedLevels : {}
+          };
+        }
+      }
+    } catch (e) {}
+
+    let wrongNotes = [];
+    try {
+      const wnRaw = localStorage.getItem(WRONG_NOTES_KEY);
+      if (wnRaw) {
+        const parsedWn = JSON.parse(wnRaw);
+        if (Array.isArray(parsedWn)) wrongNotes = parsedWn;
+      }
+    } catch (e) {}
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+    }
+
+    function persistWrongNotes() {
+      try { localStorage.setItem(WRONG_NOTES_KEY, JSON.stringify(wrongNotes)); } catch (e) {}
+      updateWrongNoteBadge();
+    }
+
+    function updateWrongNoteBadge() {
+      const badge = document.getElementById('wrong-note-badge');
+      if (!badge) return;
+      if (wrongNotes.length > 0) {
+        badge.textContent = wrongNotes.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.textContent = '0';
+        badge.classList.add('hidden');
+      }
+    }
+
+    function addWrongNote(word, levelNum, eraLabel) {
+      if (!word || !word.answer) return;
+      const key = normalize(word.answer);
+      if (!wrongNotes.some(n => normalize(n.answer) === key)) {
+        wrongNotes.unshift({
+          id: `${levelNum}_${key}`,
+          level: levelNum,
+          era: eraLabel || '',
+          answer: word.answer,
+          clue: word.clue,
+          explanation: word.explanation || ''
+        });
+        persistWrongNotes();
+      }
+    }
+
+    const state = {
+      currentLevel: 1,
+      selectedEraTab: 'era1',
+      board: null,
+      activeWordId: null,
+      revealedLetters: {},
+      solvedIds: new Set(),
+      usedChoseong: new Set(),
+      usedFirst: new Set(),
+      usedLast: new Set(),
+      sparkleKeys: new Set(),
+      lastSolvedWord: null,
+      showRevealPanel: false,
+      wrongFlash: false,
+      levelDone: false,
+      elapsedSeconds: 0,
+      timerId: null,
+      toastTimerId: null,
+      walkViewVisible: true,
+      walkSteps: 0,
+      walkTargetSteps: 3,
+      walkEncounterReady: false,
+      activeNoteQuizId: null,
+      activeNoteShowExp: {}
+    };
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function normalize(str) {
+      return String(str || '').replace(/\s+/g, '').trim();
+    }
+
+    function getWordCellKeys(word) {
+      const keys = [];
+      for (let i = 0; i < word.chars.length; i++) {
+        const r = word.row + (word.direction === 'across' ? 0 : i);
+        const c = word.col + (word.direction === 'across' ? i : 0);
+        keys.push(`${r},${c}`);
+      }
+      return keys;
+    }
+
+    function getActiveWord() {
+      return state.board.words.find(w => w.id === state.activeWordId) || state.board.words[0];
+    }
+
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (!state.levelDone) {
+          state.elapsedSeconds++;
+          const el = document.getElementById('timer-display');
+          if (el) el.textContent = formatTime(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `mb-3 rounded-xl border px-4 py-2 text-center text-xs font-extrabold shadow-md anim-fade-up ${
+        type === 'error'
+          ? 'border-rose-400/60 bg-rose-950/90 text-rose-100'
+          : 'border-amber-400/50 bg-slate-900/95 text-amber-200'
+      }`;
+      el.classList.remove('hidden');
+      if (state.toastTimerId) clearTimeout(state.toastTimerId);
+      state.toastTimerId = setTimeout(() => { el.classList.add('hidden'); }, 2800);
+    }
+
+    function triggerFloatingAnswer(answerText) {
+      const popup = document.getElementById('floating-answer-popup');
+      const textEl = document.getElementById('floating-answer-text');
+      if (!popup || !textEl) return;
+      textEl.textContent = answerText;
+      popup.classList.remove('hidden', 'anim-pop-settle');
+      void popup.offsetWidth;
+      popup.classList.add('anim-pop-settle');
+      setTimeout(() => {
+        popup.classList.add('hidden');
+        popup.classList.remove('anim-pop-settle');
+      }, 1080);
+    }
+
     function forceAppUpdate() {
       const url = new URL(window.location.href);
       url.searchParams.set('v', String(Date.now()));
       window.location.replace(url.toString());
     }
 
-    // Opening / Title Screen Controls
+    // =========================================================================
+    // 8. Opening Title Screen Controls
+    // =========================================================================
     function updateIntroScreenUI() {
       const startBtn = document.getElementById('intro-start-btn');
       const rankPill = document.getElementById('intro-rank-pill');
@@ -280,25 +1547,17 @@
       const intro = document.getElementById('intro-screen');
       if (intro) {
         intro.classList.add('opacity-0', 'pointer-events-none');
-        setTimeout(() => {
-          intro.classList.add('hidden');
-        }, 700);
+        setTimeout(() => { intro.classList.add('hidden'); }, 700);
       }
-      // Unlock Web Audio API context and start era-adaptive ambient BGM if enabled
       if (bgmEnabled) {
         getAudioCtx(true);
         startBgmLoop();
         playBgmStep();
       } else if (soundEnabled) {
-        getAudioCtx(false);
+        getAudioCtx(true);
       }
-      // Ensure 1st-person exploration stage is ready and visible
       state.walkViewVisible = true;
       renderWalkStage();
-      const input = document.getElementById('clue-input');
-      if (input && window.innerWidth >= 1024) {
-        setTimeout(() => input.focus(), 750);
-      }
     }
 
     function openIntroScreen() {
@@ -309,8 +1568,737 @@
       void intro.offsetWidth;
       intro.classList.remove('opacity-0');
     }
-    // ... existing code ...
-    // Boot
+
+    // =========================================================================
+    // 9. 2.5D First-Person Exploration Mode
+    // =========================================================================
+    function toggleWalkView() {
+      state.walkViewVisible = !state.walkViewVisible;
+      const wrapper = document.getElementById('walk-stage-wrapper');
+      const btn = document.getElementById('toggle-walk-btn');
+      if (wrapper) wrapper.classList.toggle('hidden', !state.walkViewVisible);
+      if (btn) btn.textContent = state.walkViewVisible ? '퍼즐만 보기' : '탐험 뷰 열기';
+    }
+
+    function walkForwardStep() {
+      const viewport = document.getElementById('walk-viewport');
+      const road = document.getElementById('walk-road-strip');
+      if (viewport) {
+        viewport.classList.remove('anim-head-bob');
+        void viewport.offsetWidth;
+        viewport.classList.add('anim-head-bob');
+      }
+      if (road) {
+        road.classList.add('walking');
+        setTimeout(() => road.classList.remove('walking'), 420);
+      }
+
+      if (!state.walkEncounterReady) {
+        state.walkSteps = Math.min(state.walkTargetSteps, state.walkSteps + 1);
+        if (state.walkSteps >= state.walkTargetSteps) {
+          state.walkEncounterReady = true;
+        }
+      } else {
+        // Jump focus directly to the active clue input when tapping the encountered figure
+        const input = document.getElementById('clue-input');
+        if (input) {
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input.focus();
+        }
+      }
+      renderWalkStage();
+    }
+
+    function renderWalkStage() {
+      const levelData = LEVELS[state.currentLevel - 1] || LEVELS[0];
+      const era = getEraByLevel(state.currentLevel);
+      const bgEl = document.getElementById('walk-scenery-bg');
+      const encEl = document.getElementById('walk-encounter-layer');
+      const pillEl = document.getElementById('walk-progress-pill');
+      const stepLabel = document.getElementById('walk-step-label');
+      const wrapper = document.getElementById('walk-stage-wrapper');
+      const toggleBtn = document.getElementById('toggle-walk-btn');
+
+      if (wrapper) wrapper.classList.toggle('hidden', !state.walkViewVisible);
+      if (toggleBtn) toggleBtn.textContent = state.walkViewVisible ? '퍼즐만 보기' : '탐험 뷰 열기';
+
+      if (bgEl) {
+        bgEl.innerHTML = `<div class="h-full w-full" style="background: ${era.bgPage};">
+          <svg viewBox="0 0 600 180" class="h-full w-full opacity-55" preserveAspectRatio="xMidYMid slice">
+            <circle cx="300" cy="70" r="28" fill="${era.accent}" opacity="0.55" />
+            <path d="M0,125 Q150,70 300,105 T600,85 L600,180 L0,180 Z" fill="rgba(15,23,42,0.75)" />
+          </svg>
+        </div>`;
+      }
+
+      if (pillEl) {
+        pillEl.textContent = state.walkEncounterReady ? '발견 완료!' : `${state.walkSteps} / ${state.walkTargetSteps} 걸음`;
+      }
+
+      const word = getActiveWord();
+      if (encEl && word) {
+        const scale = state.walkEncounterReady ? 1.05 : 0.45 + (state.walkSteps / state.walkTargetSteps) * 0.42;
+        const opacity = state.walkEncounterReady ? 1 : 0.4 + (state.walkSteps / state.walkTargetSteps) * 0.5;
+        if (stepLabel) {
+          stepLabel.textContent = state.walkEncounterReady
+            ? `${word.num}번 단서 발견! 터치해서 문제를 풀어보세요`
+            : `${era.label} 길을 걷는 중...`;
+        }
+        encEl.innerHTML = `
+          <div class="flex flex-col items-center transition-all duration-300" style="transform: scale(${scale}); opacity: ${opacity};">
+            ${state.walkEncounterReady ? `
+              <span class="anim-badge-pulse mb-1 rounded-full border-2 border-white bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-lg">! 발견</span>
+            ` : ''}
+            <div class="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-300/70 bg-slate-900/80 text-3xl shadow-2xl backdrop-blur-sm">
+              ${era.icon}
+            </div>
+            ${state.walkEncounterReady ? `
+              <div class="mt-1.5 rounded-full bg-slate-950/80 px-3 py-0.5 text-[11px] font-extrabold text-amber-200">
+                ${word.num}번 ${word.direction === 'across' ? '가로' : '세로'} · ${word.chars.length}글자 단서
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const intro = document.getElementById('intro-screen');
+      if (intro && !intro.classList.contains('hidden')) return;
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        walkForwardStep();
+      }
+    });
+
+    // =========================================================================
+    // 10. Level Lifecycle & Gameplay Actions
+    // =========================================================================
+    function loadLevel(lv) {
+      const targetLv = Math.max(1, Math.min(LEVELS.length, Number(lv) || 1));
+      state.currentLevel = targetLv;
+      const levelData = LEVELS[targetLv - 1];
+      applyEraTheme(levelData.eraId);
+      state.selectedEraTab = levelData.eraId;
+
+      state.board = generateCrossword(levelData);
+      state.activeWordId = state.board.words[0].id;
+      state.revealedLetters = {};
+      state.solvedIds = new Set();
+      state.usedChoseong = new Set();
+      state.usedFirst = new Set();
+      state.usedLast = new Set();
+      state.sparkleKeys = new Set();
+      state.lastSolvedWord = null;
+      state.showRevealPanel = false;
+      state.wrongFlash = false;
+      state.levelDone = false;
+      state.elapsedSeconds = 0;
+      state.walkSteps = 0;
+      state.walkEncounterReady = false;
+
+      const timerEl = document.getElementById('timer-display');
+      if (timerEl) timerEl.textContent = '00:00';
+
+      closePromotionModal();
+      startTimer();
+      renderAll();
+    }
+
+    function selectWord(wordId) {
+      state.activeWordId = wordId;
+      state.wrongFlash = false;
+      state.showRevealPanel = false;
+      state.walkSteps = 0;
+      state.walkEncounterReady = false;
+      renderAll();
+      const input = document.getElementById('clue-input');
+      if (input) input.focus();
+    }
+
+    function onCellClick(r, c) {
+      const cell = state.board && state.board.cellMap ? state.board.cellMap[`${r},${c}`] : null;
+      if (!cell || !cell.wordIds || cell.wordIds.length === 0) return;
+      if (cell.wordIds.length === 1) {
+        selectWord(cell.wordIds[0]);
+      } else {
+        const idx = cell.wordIds.indexOf(state.activeWordId);
+        const nextId = idx === -1 ? cell.wordIds[0] : cell.wordIds[(idx + 1) % cell.wordIds.length];
+        selectWord(nextId);
+      }
+    }
+
+    function useChoseongHint() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      state.usedChoseong.add(word.id);
+      renderActiveClueCard();
+    }
+
+    function useFirstLetterHint() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      const keys = getWordCellKeys(word);
+      state.revealedLetters[keys[0]] = word.chars[0];
+      state.usedFirst.add(word.id);
+      state.sparkleKeys = new Set([keys[0]]);
+      setTimeout(() => state.sparkleKeys.clear(), 800);
+      renderGrid();
+      renderActiveClueCard();
+    }
+
+    function useLastLetterHint() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      const keys = getWordCellKeys(word);
+      const lastKey = keys[keys.length - 1];
+      state.revealedLetters[lastKey] = word.chars[word.chars.length - 1];
+      state.usedLast.add(word.id);
+      state.sparkleKeys = new Set([lastKey]);
+      setTimeout(() => state.sparkleKeys.clear(), 800);
+      renderGrid();
+      renderActiveClueCard();
+    }
+
+    function toggleRevealPanel() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      state.showRevealPanel = !state.showRevealPanel;
+      renderActiveClueCard();
+    }
+
+    function confirmRevealAndFill() {
+      const word = getActiveWord();
+      if (state.solvedIds.has(word.id)) return;
+      const levelData = LEVELS[state.currentLevel - 1];
+      addWrongNote(word, state.currentLevel, levelData.eraLabel);
+      const keys = getWordCellKeys(word);
+      keys.forEach((ck, i) => { state.revealedLetters[ck] = word.chars[i]; });
+      state.solvedIds.add(word.id);
+      state.lastSolvedWord = word;
+      state.showRevealPanel = false;
+      showToast(`'${word.answer}'을(를) 오답노트에 저장하고 칸을 채웠습니다.`, 'info');
+      advanceOrFinishBoard();
+    }
+
+    function submitActiveAnswer() {
+      const input = document.getElementById('clue-input');
+      if (!input) return;
+      const val = normalize(input.value);
+      if (!val) { input.focus(); return; }
+
+      const word = getActiveWord();
+      const levelData = LEVELS[state.currentLevel - 1];
+      if (val === normalize(word.answer)) {
+        state.wrongFlash = false;
+        state.showRevealPanel = false;
+        const keys = getWordCellKeys(word);
+        keys.forEach((ck, i) => { state.revealedLetters[ck] = word.chars[i]; });
+        state.solvedIds.add(word.id);
+        state.lastSolvedWord = word;
+        state.sparkleKeys = new Set(keys);
+        triggerFloatingAnswer(word.answer);
+        playTrumpetFanfare(false);
+        burstConfetti();
+        setTimeout(() => state.sparkleKeys.clear(), 850);
+        advanceOrFinishBoard();
+      } else {
+        state.wrongFlash = true;
+        playWrongThud();
+        addWrongNote(word, state.currentLevel, levelData.eraLabel);
+        showToast('아쉽습니다! 오답노트에 저장되었습니다. 힌트나 📖 설명·정답 보기를 활용해 보세요.', 'error');
+        renderActiveClueCard();
+        const fresh = document.getElementById('clue-input');
+        if (fresh) { fresh.value = val; fresh.focus(); fresh.select(); }
+      }
+    }
+
+    function advanceOrFinishBoard() {
+      const allSolved = state.board.words.every(w => state.solvedIds.has(w.id));
+      if (allSolved) {
+        renderAll();
+        completeLevel();
+        return;
+      }
+      const nextUnsolved = state.board.words.find(w => !state.solvedIds.has(w.id));
+      if (nextUnsolved) {
+        state.activeWordId = nextUnsolved.id;
+        state.walkSteps = 0;
+        state.walkEncounterReady = false;
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 11. Wrong Answer Notebook Modal (wh100_wrong_notes)
+    // =========================================================================
+    function openWrongNoteModal() {
+      renderWrongNoteList();
+      const modal = document.getElementById('wrong-note-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWrongNoteModal() {
+      state.activeNoteQuizId = null;
+      const modal = document.getElementById('wrong-note-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearAllWrongNotes() {
+      wrongNotes = [];
+      state.activeNoteQuizId = null;
+      state.activeNoteShowExp = {};
+      persistWrongNotes();
+      renderWrongNoteList();
+      showToast('오답노트를 모두 비웠습니다.', 'info');
+    }
+
+    function toggleNoteExplanation(noteId) {
+      state.activeNoteShowExp[noteId] = !state.activeNoteShowExp[noteId];
+      renderWrongNoteList();
+    }
+
+    function startNoteRetry(noteId) {
+      state.activeNoteQuizId = state.activeNoteQuizId === noteId ? null : noteId;
+      renderWrongNoteList();
+      const input = document.getElementById(`note-input-${noteId}`);
+      if (input) input.focus();
+    }
+
+    function markNoteMastered(noteId, answerText) {
+      wrongNotes = wrongNotes.filter(n => n.id !== noteId);
+      state.activeNoteQuizId = null;
+      delete state.activeNoteShowExp[noteId];
+      persistWrongNotes();
+      playTrumpetFanfare(false);
+      burstConfetti();
+      triggerFloatingAnswer(answerText);
+      renderWrongNoteList();
+    }
+
+    function submitNoteTextAnswer(noteId) {
+      const note = wrongNotes.find(n => n.id === noteId);
+      const input = document.getElementById(`note-input-${noteId}`);
+      if (!note || !input) return;
+      if (normalize(input.value) === normalize(note.answer)) {
+        markNoteMastered(noteId, note.answer);
+      } else {
+        playWrongThud();
+        input.classList.add('anim-shake');
+        setTimeout(() => input.classList.remove('anim-shake'), 380);
+        showToast('정답이 아닙니다. 📖 설명·정답 보기로 확인해 보세요.', 'error');
+        input.focus();
+        input.select();
+      }
+    }
+
+    function renderWrongNoteList() {
+      const listEl = document.getElementById('wrong-note-list');
+      if (!listEl) return;
+      if (wrongNotes.length === 0) {
+        listEl.innerHTML = `<div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-8 text-center">
+          <div class="text-3xl">🎉</div>
+          <p class="mt-2 text-sm font-extrabold text-amber-300">오답노트가 비어 있습니다!</p>
+          <p class="mt-1 text-xs text-slate-400">틀리거나 설명·정답을 확인한 문제가 이곳에 자동으로 모입니다.</p>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = wrongNotes.map(n => {
+        const showExp = !!state.activeNoteShowExp[n.id];
+        const isRetrying = state.activeNoteQuizId === n.id;
+        return `
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/85 p-4 shadow-md">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">Lv.${n.level}</span>
+                <span class="rounded-full bg-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-200">${n.era}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleNoteExplanation('${n.id}')" class="rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-900">
+                  ${showExp ? '해설 숨기기' : '📖 설명·정답 보기'}
+                </button>
+                <button type="button" onclick="startNoteRetry('${n.id}')" class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-400">
+                  ${isRetrying ? '닫기' : '다시 풀기'}
+                </button>
+                <button type="button" onclick="markNoteMastered('${n.id}', '${n.answer.replace(/'/g, "\\'")}')" class="rounded-lg border border-sky-400/40 bg-sky-950/70 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-900">
+                  마스터 완료
+                </button>
+              </div>
+            </div>
+            <p class="text-sm font-bold leading-relaxed text-white">${n.clue}</p>
+            ${showExp ? `
+              <div class="mt-2.5 rounded-xl border border-emerald-500/30 bg-emerald-950/50 p-2.5 text-xs text-emerald-100">
+                <div class="font-extrabold text-amber-300">정답: ${n.answer}</div>
+                <p class="mt-0.5 leading-relaxed">${n.explanation}</p>
+              </div>
+            ` : ''}
+            ${isRetrying ? `
+              <div class="mt-3 flex gap-2 rounded-xl border border-amber-400/50 bg-slate-900/90 p-2.5">
+                <input
+                  id="note-input-${n.id}"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="정답 직접 입력 (${Array.from(n.answer).length}글자)"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitNoteTextAnswer('${n.id}'); }"
+                  class="flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400"
+                />
+                <button type="button" onclick="submitNoteTextAnswer('${n.id}')" class="rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-amber-300">확인</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. Level Clear & Rank Promotion
+    // =========================================================================
+    function completeLevel() {
+      state.levelDone = true;
+      const lv = state.currentLevel;
+      const rankTitle = RANKS[lv - 1] || RANKS[0];
+
+      const prevBest = saved.clearedLevels[lv] ? saved.clearedLevels[lv].bestTime : null;
+      saved.clearedLevels[lv] = {
+        bestTime: prevBest === null ? state.elapsedSeconds : Math.min(prevBest, state.elapsedSeconds)
+      };
+      saved.currentRank = rankTitle;
+      if (lv < LEVELS.length && saved.unlockedLevel < lv + 1) {
+        saved.unlockedLevel = lv + 1;
+      }
+      persist();
+      renderAll();
+
+      const levelData = LEVELS[lv - 1];
+      document.getElementById('promo-level-label').textContent = `Lv.${lv} (${levelData.title}) 통과!`;
+      document.getElementById('promo-rank-title').textContent = rankTitle;
+      document.getElementById('promo-time-text').textContent = `소요 시간 ${formatTime(state.elapsedSeconds)}`;
+
+      const nextBtn = document.getElementById('promo-next-btn');
+      nextBtn.textContent = lv >= LEVELS.length ? 'Lv.1부터 다시 도전 →' : `Lv.${lv + 1} 다음 레벨 도전 →`;
+
+      document.getElementById('promo-summary-list').innerHTML = state.board.words.map(w => `
+        <div class="rounded-xl border border-amber-200 bg-white p-2.5">
+          <div class="text-xs font-extrabold text-slate-900">✨ ${w.answer}</div>
+          <p class="mt-0.5 text-[11px] leading-snug text-slate-600">${w.explanation}</p>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('promotion-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      playTrumpetFanfare(true);
+      burstConfetti();
+      setTimeout(() => playClearVoice(), 1100);
+    }
+
+    function closePromotionModal() {
+      const modal = document.getElementById('promotion-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function goNextLevel() {
+      closePromotionModal();
+      loadLevel(state.currentLevel >= LEVELS.length ? 1 : state.currentLevel + 1);
+    }
+
+    // =========================================================================
+    // 13. Era-Tabbed 100-Level Selector Modal
+    // =========================================================================
+    function openLevelModal() {
+      renderEraTabs();
+      renderLevelGrid();
+      const modal = document.getElementById('level-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLevelModal() {
+      const modal = document.getElementById('level-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectEraTab(eraId) {
+      state.selectedEraTab = eraId;
+      renderEraTabs();
+      renderLevelGrid();
+    }
+
+    function renderEraTabs() {
+      const tabsEl = document.getElementById('era-tabs');
+      tabsEl.innerHTML = Object.values(ERA_THEMES).map(e => `
+        <button
+          type="button"
+          onclick="selectEraTab('${e.id}')"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+            state.selectedEraTab === e.id
+              ? 'bg-amber-400 text-slate-950'
+              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+          }"
+        >
+          ${e.label} (${e.range[0]}~${e.range[1]})
+        </button>
+      `).join('');
+    }
+
+    function renderLevelGrid() {
+      const grid = document.getElementById('level-grid');
+      const era = ERA_THEMES[state.selectedEraTab] || ERA_THEMES.era1;
+      const filtered = LEVELS.filter(l => l.level >= era.range[0] && l.level <= era.range[1]);
+
+      grid.innerHTML = filtered.map(l => {
+        const isCurrent = l.level === state.currentLevel;
+        const clearedInfo = saved.clearedLevels[l.level];
+        const isCleared = !!clearedInfo;
+        return `
+          <button
+            type="button"
+            onclick="closeLevelModal(); loadLevel(${l.level});"
+            class="flex flex-col rounded-2xl border-2 p-2.5 text-left transition ${
+              isCurrent
+                ? 'border-amber-400 bg-amber-400/20 text-white'
+                : isCleared
+                  ? 'border-emerald-500/50 bg-emerald-950/40 text-emerald-100 hover:bg-emerald-900/50'
+                  : 'border-slate-700 bg-slate-800/80 text-slate-100 hover:border-amber-400/60'
+            }"
+          >
+            <div class="mb-1 flex items-center justify-between">
+              <span class="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">Lv.${l.level}</span>
+              <span class="text-xs">${isCleared ? '⭐' : '🔓'}</span>
+            </div>
+            <div class="text-xs font-extrabold leading-tight">${l.title}</div>
+            <div class="mt-1 text-[10px] font-semibold text-amber-300/90">${RANKS[l.level - 1]}</div>
+            ${isCleared ? `<div class="mt-0.5 text-[10px] font-bold text-emerald-300">최고 ${formatTime(clearedInfo.bestTime)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 14. Rendering Functions
+    // =========================================================================
+    function renderHeader() {
+      const levelData = LEVELS[state.currentLevel - 1];
+      const clearedCount = Object.keys(saved.clearedLevels).length;
+      document.getElementById('header-level-num').textContent = state.currentLevel;
+      document.getElementById('header-cleared-count').textContent = `${clearedCount}/100`;
+      document.getElementById('header-rank-badge').textContent = saved.currentRank;
+      document.getElementById('header-era-subtitle').textContent = `${levelData.eraLabel} · 1인칭 탐험 낱말 퍼즐`;
+      document.getElementById('level-subtitle').textContent = `Lv.${levelData.level} · ${levelData.title}`;
+
+      const solvedCount = state.solvedIds.size;
+      const total = state.board.words.length;
+      document.getElementById('progress-text').textContent = `${solvedCount} / ${total} 해결`;
+      document.getElementById('progress-bar').style.width = `${Math.round((solvedCount / total) * 100)}%`;
+    }
+
+    function renderGrid() {
+      const { rows, cols, cellMap } = state.board;
+      const activeKeys = new Set(getWordCellKeys(getActiveWord()));
+      const gridEl = document.getElementById('crossword-grid');
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+      document.getElementById('grid-stats-badge').textContent = `${cols}×${rows} · ${state.board.words.length}단어`;
+
+      let html = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ck = `${r},${c}`;
+          const cell = cellMap[ck];
+          if (!cell) {
+            html += `<div class="cw-cell rounded bg-amber-900/10"></div>`;
+            continue;
+          }
+          const letter = state.revealedLetters[ck] || '';
+          const isActive = activeKeys.has(ck);
+          const isSolved = cell.wordIds.every(wid => state.solvedIds.has(wid));
+          const isSparkle = state.sparkleKeys.has(ck);
+
+          const cls = isSparkle
+            ? 'anim-cell-sparkle border-amber-400 text-slate-950'
+            : isActive
+              ? 'border-amber-500 bg-amber-100 text-slate-950 ring-2 ring-amber-300'
+              : isSolved
+                ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                : 'border-amber-700/35 bg-white text-slate-900 hover:bg-amber-50';
+
+          const badge = cell.numbers.length
+            ? `<span class="absolute left-0.5 top-0 text-[8px] font-extrabold leading-none text-amber-700/90">${cell.numbers[0]}</span>`
+            : '';
+
+          html += `
+            <button type="button" onclick="onCellClick(${r}, ${c})" class="cw-cell relative flex items-center justify-center rounded-md border font-black transition active:scale-95 ${cls}">
+              ${badge}
+              <span>${letter}</span>
+            </button>
+          `;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function renderActiveClueCard() {
+      const bar = document.getElementById('active-clue-bar');
+      const word = getActiveWord();
+      const levelData = LEVELS[state.currentLevel - 1];
+      const isSolved = state.solvedIds.has(word.id);
+      const usedChoseong = state.usedChoseong.has(word.id);
+      const usedFirst = state.usedFirst.has(word.id);
+      const usedLast = state.usedLast.has(word.id);
+      const isSingle = word.chars.length === 1;
+      const dirLabel = word.direction === 'across' ? '가로' : '세로';
+      const dirBadge = word.direction === 'across' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950';
+
+      bar.className = `parchment-card rounded-2xl border-2 p-4 sm:p-5 ${
+        state.wrongFlash ? 'anim-shake border-rose-500' : isSolved ? 'border-emerald-500' : 'border-amber-400'
+      }`;
+
+      bar.innerHTML = `
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${dirBadge}">${word.num}번 ${dirLabel}</span>
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">${word.chars.length}글자</span>
+          </div>
+          ${isSolved ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800">✅ 해결 완료</span>' : ''}
+        </div>
+
+        <p class="text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${word.clue}</p>
+
+        ${usedChoseong && !isSolved ? `
+          <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-900">
+            <span>초성 힌트:</span>
+            <span class="tracking-widest">${getChoseong(word.answer)}</span>
+          </div>
+        ` : ''}
+
+        ${!isSolved ? `
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="clue-input"
+              type="text"
+              autocomplete="off"
+              placeholder="정답 입력 (${word.chars.length}글자)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitActiveAnswer(); }"
+              class="flex-1 rounded-xl border-2 border-amber-300 bg-white px-4 py-2.5 text-base font-bold text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+            <button
+              type="button"
+              onclick="submitActiveAnswer()"
+              class="shrink-0 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 px-6 py-2.5 text-sm font-black text-slate-950 shadow-sm hover:from-amber-300 hover:to-amber-400 active:scale-95"
+            >
+              정답 확인
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="useChoseongHint()" ${usedChoseong ? 'disabled' : ''} class="rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-900 hover:bg-indigo-100 disabled:opacity-55">
+              ${usedChoseong ? '💡 초성 표시됨' : '💡 초성 힌트'}
+            </button>
+            <button type="button" onclick="useFirstLetterHint()" ${usedFirst ? 'disabled' : ''} class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100 disabled:opacity-55">
+              ${usedFirst ? `첫 글자: ${word.chars[0]}` : '첫 글자 보기'}
+            </button>
+            <button type="button" onclick="useLastLetterHint()" ${usedLast || isSingle ? 'disabled' : ''} class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100 disabled:opacity-55">
+              ${isSingle ? '끝 글자 없음' : usedLast ? `끝 글자: ${word.chars[word.chars.length - 1]}` : '끝 글자 보기'}
+            </button>
+            <button type="button" onclick="toggleRevealPanel()" class="rounded-lg border border-emerald-500 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100">
+              ${state.showRevealPanel ? '📖 설명·정답 닫기' : '📖 설명·정답 보기'}
+            </button>
+          </div>
+
+          ${state.showRevealPanel ? `
+            <div class="mt-3 rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3.5 text-slate-900">
+              <div class="mb-1 flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-black text-white">정답: ${word.answer}</span>
+                <span class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950">${levelData.eraLabel}</span>
+              </div>
+              <p class="text-xs font-semibold leading-relaxed text-slate-800">${word.explanation}</p>
+              <button
+                type="button"
+                onclick="confirmRevealAndFill()"
+                class="mt-2.5 w-full rounded-lg bg-emerald-600 py-2 text-xs font-black text-white shadow-sm hover:bg-emerald-500 active:scale-95"
+              >
+                확인하고 칸 채우기 →
+              </button>
+            </div>
+          ` : ''}
+        ` : `
+          <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-900">
+            ✨ 정답 확인 완료: <span class="font-black">${word.answer}</span>
+          </div>
+        `}
+      `;
+    }
+
+    function renderExplanationCard() {
+      const el = document.getElementById('explanation-card');
+      if (!state.lastSolvedWord) { el.classList.add('hidden'); return; }
+      const w = state.lastSolvedWord;
+      const levelData = LEVELS[state.currentLevel - 1];
+      el.classList.remove('hidden');
+      el.classList.add('anim-fade-up');
+      el.innerHTML = `
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-emerald-500/25 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">정답 해설 & 부연설명</span>
+            <span class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">${levelData.eraLabel}</span>
+          </div>
+          <button type="button" onclick="state.lastSolvedWord=null; renderExplanationCard();" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:bg-slate-700">닫기</button>
+        </div>
+        <div class="font-serif-kr text-xl font-black text-amber-300">✨ ${w.answer}</div>
+        <p class="mt-1.5 text-sm leading-relaxed text-emerald-50">${w.explanation}</p>
+      `;
+    }
+
+    function renderClueLists() {
+      const across = state.board.words.filter(w => w.direction === 'across');
+      const down = state.board.words.filter(w => w.direction === 'down');
+      document.getElementById('across-count').textContent = `${across.length}개`;
+      document.getElementById('down-count').textContent = `${down.length}개`;
+
+      const renderItems = (list) => list.length === 0
+        ? `<p class="py-3 text-center text-sm font-medium text-slate-400">해당 방향 열쇠가 없습니다.</p>`
+        : list.map(w => {
+          const isActive = w.id === state.activeWordId;
+          const isSolved = state.solvedIds.has(w.id);
+          return `
+            <button
+              type="button"
+              onclick="selectWord('${w.id}')"
+              class="w-full rounded-xl border px-3.5 py-2.5 text-left transition ${
+                isActive
+                  ? 'border-amber-400 bg-amber-400/20 text-white'
+                  : isSolved
+                    ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200/85'
+                    : 'border-slate-700/70 bg-slate-800/70 text-slate-100 hover:bg-slate-800'
+              }"
+            >
+              <div class="text-sm font-extrabold ${isSolved ? 'line-through text-emerald-300' : 'text-amber-200'}">${w.num}. ${isSolved ? w.answer : `${w.chars.length}글자`}</div>
+              <p class="mt-0.5 text-sm leading-snug text-slate-200">${w.clue}</p>
+            </button>
+          `;
+        }).join('');
+
+      document.getElementById('clues-across').innerHTML = renderItems(across);
+      document.getElementById('clues-down').innerHTML = renderItems(down);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderWalkStage();
+      renderGrid();
+      renderActiveClueCard();
+      renderExplanationCard();
+      renderClueLists();
+    }
+
+    // Boot Application
     updateSoundButton();
     updateBgmButton();
     updateWrongNoteBadge();
