@@ -1,74 +1,47 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <title>세계사 마스터 100 (World History Crossword 100)</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
-      -webkit-tap-highlight-color: transparent;
+<!-- ... existing code ... -->
+    @keyframes badgePulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.1); }
     }
-    .font-serif-kr { font-family: 'Noto Serif KR', serif; }
-    .parchment-card {
-      background: linear-gradient(180deg, #fffdf7 0%, #fefce8 60%, #f8f1df 100%);
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    .anim-badge-pulse {
+      animation: badgePulse 1.1s ease-in-out infinite;
     }
-    /* Strict compact crossword cell sizing */
-    .cw-cell {
-      width: clamp(26px, 7.2vw, 34px);
-      height: clamp(26px, 7.2vw, 34px);
-      font-size: clamp(13px, 3.6vw, 17px);
-    }
-    @keyframes popSettle {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-      24% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
-      65% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-      100% { opacity: 0; transform: translate(-50%, calc(-50% + 28px)) scale(0.85); }
-    }
-    .anim-pop-settle { animation: popSettle 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    @keyframes cellSparkle {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9); background-color: #fef08a; border-color: #f59e0b; }
-      45% { transform: scale(1.12); box-shadow: 0 0 18px 5px rgba(251, 191, 36, 0.85); background-color: #fde047; border-color: #fbbf24; }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); background-color: #ecfdf5; border-color: #34d399; }
+    /* Opening / Title Screen Animations */
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
     }
-    .anim-cell-sparkle { animation: cellSparkle 0.8s ease-out forwards; z-index: 10; }
-
-    @keyframes shakeWrong {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+    .anim-twinkle {
+      animation: twinkleStar 3.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
     }
-    .anim-shake { animation: shakeWrong 0.35s ease-in-out; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-18px); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(-18px); }
     }
-    .anim-fade-up { animation: fadeUp 0.25s ease-out forwards; }
-
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
-  </style>
-</head>
-<body class="min-h-screen text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
-  <!-- Full-screen Confetti Canvas -->
-  <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-50 h-full w-full"></canvas>
-
+    .anim-cloud {
+      animation: cloudDrift 18s ease-in-out infinite;
+    }
+    @keyframes scarfSway {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: rotate(5deg) skewX(-6deg); }
+    }
+    .anim-scarf {
+      animation: scarfSway 3.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: left center;
+    }
+    @keyframes horizonGlow {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 0.95; }
+    }
+    .anim-horizon-glow {
+      animation: horizonGlow 4.5s ease-in-out infinite;
+    }
+    /* ... existing code ... -->
   <!-- Floating Golden Answer Popup Overlay -->
   <div
     id="floating-answer-popup"
@@ -78,1719 +51,271 @@
     <div id="floating-answer-text" class="font-serif-kr mt-1 whitespace-nowrap text-5xl font-black text-slate-950"></div>
   </div>
 
-  <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-5">
-    <!-- Top Header -->
-    <header class="mb-4 rounded-2xl border border-amber-400/35 bg-slate-900/95 px-4 py-3 text-white shadow-xl backdrop-blur-md">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-400 to-amber-600 text-xl font-black text-slate-950 shadow-sm">
-            史
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-serif-kr text-base font-black tracking-tight text-amber-300 sm:text-lg">세계사 마스터 100</h1>
-              <span id="header-rank-badge" class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-200">
-                견습 기록관
-              </span>
-            </div>
-            <p class="text-[11px] font-medium text-slate-400">시대순 100레벨 × 10단어 가로·세로 교차 퍼즐</p>
-          </div>
-        </div>
+  <!-- Full-Screen Opening / Title Screen Overlay -->
+  <div
+    id="intro-screen"
+    class="fixed inset-0 z-[70] flex h-screen h-dvh flex-col items-center justify-between overflow-hidden bg-slate-950 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white transition-opacity duration-700 sm:px-6 sm:py-6"
+  >
+    <!-- Top Badge Bar (Compact) -->
+    <div class="relative z-10 flex w-full max-w-4xl shrink-0 items-center justify-between gap-2">
+      <div class="flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-900/80 px-3 py-1 backdrop-blur-md">
+        <span class="text-xs font-black text-amber-300">史</span>
+        <span class="text-[11px] font-extrabold tracking-wide text-amber-100">100레벨 · 6개 시대 파노라마</span>
+      </div>
+      <span id="intro-rank-pill" class="rounded-full border border-amber-300/30 bg-slate-900/80 px-2.5 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-md">
+        견습 기록관
+      </span>
+    </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <!-- Compact Title Header -->
+    <div class="relative z-10 mt-2 shrink-0 text-center sm:mt-3">
+      <div class="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold text-amber-200">
+        <span>✨ 시간 여행 가로·세로 낱말 퀴즈</span>
+      </div>
+      <h1 class="font-serif-kr text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
+        세계사 마스터 100
+      </h1>
+      <p class="mt-1 text-xs font-semibold text-amber-50/90 sm:text-sm">
+        시간 여행자가 되어 100개의 시대를 걸어 보세요
+      </p>
+    </div>
+
+    <!-- Flexible Panoramic World History Horizon SVG Illustration -->
+    <div class="relative my-2 flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center overflow-hidden rounded-3xl border border-amber-400/25 bg-slate-900/60 shadow-2xl">
+      <svg viewBox="0 0 1200 720" class="h-full max-h-[55vh] w-full object-contain" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#091024" />
+            <stop offset="32%" stop-color="#1c2749" />
+            <stop offset="58%" stop-color="#6b3d4a" />
+            <stop offset="78%" stop-color="#d4843d" />
+            <stop offset="100%" stop-color="#f7c86a" />
+          </linearGradient>
+          <radialGradient id="sunGlow" cx="50%" cy="62%" r="36%">
+            <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95" />
+            <stop offset="35%" stop-color="#f5b342" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#f5b342" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c3e66" />
+            <stop offset="50%" stop-color="#1a2744" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#090d16" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky & Glowing Sunset -->
+        <rect width="1200" height="720" fill="url(#skyGrad)" />
+        <rect class="anim-horizon-glow" width="1200" height="720" fill="url(#sunGlow)" />
+        <circle cx="600" cy="435" r="54" fill="#fff6cc" opacity="0.92" />
+
+        <!-- Twinkling Stars -->
+        <g fill="#fef9c3">
+          <circle class="anim-twinkle" cx="140" cy="95" r="2.2" style="animation-delay:0.2s;" />
+          <circle class="anim-twinkle" cx="280" cy="150" r="1.8" style="animation-delay:1.1s;" />
+          <circle class="anim-twinkle" cx="430" cy="70" r="2.4" style="animation-delay:0.6s;" />
+          <circle class="anim-twinkle" cx="560" cy="115" r="1.6" style="animation-delay:1.8s;" />
+          <circle class="anim-twinkle" cx="720" cy="82" r="2.2" style="animation-delay:0.4s;" />
+          <circle class="anim-twinkle" cx="890" cy="135" r="1.9" style="animation-delay:1.4s;" />
+          <circle class="anim-twinkle" cx="1040" cy="88" r="2.5" style="animation-delay:0.9s;" />
+          <circle class="anim-twinkle" cx="980" cy="210" r="1.6" style="animation-delay:2.1s;" />
+          <circle class="anim-twinkle" cx="210" cy="220" r="1.7" style="animation-delay:1.5s;" />
+        </g>
+
+        <!-- Drifting Soft Clouds -->
+        <g class="anim-cloud" fill="#fde68a" opacity="0.18">
+          <ellipse cx="260" cy="285" rx="135" ry="20" />
+          <ellipse cx="320" cy="272" rx="85" ry="16" />
+          <ellipse cx="920" cy="255" rx="150" ry="22" />
+          <ellipse cx="860" cy="240" rx="90" ry="16" />
+        </g>
+
+        <!-- Distant Mountain Silhouettes -->
+        <path d="M0,455 Q180,375 340,425 T690,415 T1020,400 T1200,445 L1200,520 L0,520 Z" fill="#2b213a" opacity="0.72" />
+        <path d="M0,470 Q210,415 410,448 T820,432 T1200,462 L1200,540 L0,540 Z" fill="#1e2438" opacity="0.88" />
+
+        <!-- Distant Ocean Horizon -->
+        <rect x="0" y="478" width="1200" height="80" fill="url(#seaGrad)" opacity="0.88" />
+        <path d="M510,486 L690,486 M540,498 L660,498 M565,512 L635,512" stroke="#fde68a" stroke-width="2" opacity="0.45" stroke-linecap="round" />
+
+        <!-- World History Landmarks Along the Horizon -->
+        <!-- Left: Egyptian Pyramids -->
+        <g fill="#261b29" opacity="0.92">
+          <polygon points="85,480 185,375 285,480" />
+          <polygon points="215,480 285,406 355,480" opacity="0.85" />
+          <polygon points="185,375 285,480 218,480" fill="#52363e" opacity="0.45" />
+        </g>
+
+        <!-- Center-Left: Classical Greek Temple Columns -->
+        <g fill="#231c2e" opacity="0.92">
+          <polygon points="385,436 455,408 525,436" />
+          <rect x="392" y="436" width="126" height="6" />
+          <rect x="398" y="442" width="10" height="38" />
+          <rect x="422" y="442" width="10" height="38" />
+          <rect x="446" y="442" width="10" height="38" />
+          <rect x="470" y="442" width="10" height="38" />
+          <rect x="494" y="442" width="10" height="38" />
+          <rect x="390" y="478" width="130" height="5" />
+        </g>
+
+        <!-- Center-Right: Medieval Castle Spires -->
+        <g fill="#1c2135" opacity="0.94">
+          <rect x="700" y="425" width="90" height="58" />
+          <rect x="712" y="388" width="18" height="40" />
+          <polygon points="708,388 721,355 734,388" />
+          <rect x="742" y="370" width="22" height="58" />
+          <polygon points="738,370 753,330 768,370" />
+          <rect x="772" y="400" width="16" height="28" />
+          <polygon points="768,400 780,374 792,400" />
+        </g>
+
+        <!-- Far Right: Renaissance Dome -->
+        <g fill="#1b1f33" opacity="0.94">
+          <rect x="860" y="435" width="130" height="48" />
+          <path d="M880,435 Q925,358 970,435 Z" />
+          <rect x="920" y="362" width="10" height="16" />
+          <circle cx="925" cy="358" r="4" fill="#fbbf24" opacity="0.8" />
+          <rect x="1008" y="404" width="18" height="79" />
+          <polygon points="1006,404 1017,378 1028,404" />
+        </g>
+
+        <!-- Foreground Grassy Hilltop Cliff -->
+        <path d="M0,565 Q280,505 560,545 Q840,585 1200,520 L1200,720 L0,720 Z" fill="url(#hillGrad)" />
+        <path d="M0,585 Q320,535 610,565 Q900,595 1200,545" stroke="#d4843d" stroke-width="2" fill="none" opacity="0.35" />
+
+        <!-- Young Time-Traveler Character (Back View on Hilltop) -->
+        <g transform="translate(565, 488)">
+          <!-- Soft rim aura behind traveler -->
+          <ellipse cx="35" cy="60" rx="44" ry="62" fill="#f5b342" opacity="0.16" />
+
+          <!-- Flowing Scarf / Cloak Tail (Swaying) -->
+          <g class="anim-scarf">
+            <path d="M36,36 Q66,34 86,48 Q72,56 54,50 Q42,46 36,44 Z" fill="#d97706" />
+            <path d="M38,44 Q62,56 76,78 Q56,74 42,58 Z" fill="#b45309" opacity="0.9" />
+          </g>
+
+          <!-- Traveler's Cloak Body -->
+          <path d="M18,38 Q35,30 52,38 L62,102 Q35,108 10,102 Z" fill="#1e293b" stroke="#fbbf24" stroke-width="1" stroke-opacity="0.35" />
+          <!-- Leather Backpack / Scroll Satchel -->
+          <rect x="21" y="42" width="24" height="32" rx="6" fill="#452c1e" />
+          <line x1="21" y1="53" x2="45" y2="53" stroke="#d99b43" stroke-width="2" />
+
+          <!-- Boots / Legs -->
+          <rect x="24" y="100" width="9" height="16" rx="3" fill="#0f172a" />
+          <rect x="38" y="100" width="9" height="16" rx="3" fill="#0f172a" />
+
+          <!-- Traveler's Head & Hair Silhouette -->
+          <circle cx="35" cy="22" r="14" fill="#111827" />
+          <path d="M23,20 Q35,4 48,19 Q45,10 35,9 Q26,10 23,20 Z" fill="#334155" opacity="0.85" />
+
+          <!-- Extended Hand Holding Glowing Pocket Compass / Scroll -->
+          <path d="M50,48 L67,58" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+          <circle cx="71" cy="60" r="11" fill="#fbbf24" opacity="0.28" class="anim-twinkle" />
+          <circle cx="71" cy="60" r="5" fill="#fef08a" stroke="#b45309" stroke-width="1.5" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Anchored CTA (Always Visible Inside Viewport) -->
+    <div class="relative z-10 flex w-full max-w-xs shrink-0 flex-col items-center gap-2 text-center sm:max-w-sm">
+      <button
+        type="button"
+        id="intro-start-btn"
+        onclick="startJourneyFromIntro()"
+        class="w-full rounded-2xl border-2 border-amber-200/80 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 px-8 py-3.5 text-base font-black text-slate-950 shadow-[0_10px_30px_rgba(245,158,11,0.5)] transition hover:brightness-110 active:scale-95 sm:py-4 sm:text-lg"
+      >
+        여정 시작하기 →
+      </button>
+      <p id="intro-progress-hint" class="text-[11px] font-semibold text-slate-300">
+        터치 한 번으로 1인칭 탐험과 퀴즈가 시작됩니다
+      </p>
+    </div>
+  </div>
+<!-- ... existing code ... -->
           <button
             type="button"
-            onclick="openLevelModal()"
-            class="flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95"
+            onclick="openIntroScreen()"
+            class="flex items-center gap-1 rounded-xl border border-amber-300/35 bg-slate-900/70 px-2.5 py-1.5 text-xs font-extrabold text-amber-200 transition hover:bg-slate-800 active:scale-95"
+            title="처음 원경 화면 보기"
           >
-            <span>Lv.<span id="header-level-num">1</span></span>
-            <span>▾ 100레벨</span>
-          </button>
-
-          <div class="flex items-center gap-1 rounded-xl border border-amber-300/30 bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold text-amber-300">
-            <span>⭐</span>
-            <span id="header-cleared-count">0/100</span>
-          </div>
-
-          <button
-            type="button"
-            onclick="openWrongNoteModal()"
-            class="relative flex items-center gap-1 rounded-xl border border-rose-400/50 bg-rose-950/70 px-2.5 py-1.5 text-xs font-extrabold text-rose-100 transition hover:bg-rose-900 active:scale-95"
-            title="오답노트 열기"
-          >
-            <span>📒 오답노트</span>
-            <span id="wrong-note-badge" class="hidden min-w-[18px] rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-white">0</span>
-          </button>
-
-          <div class="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200">
-            <span>⏱</span>
-            <span id="timer-display" class="tabular-nums">00:00</span>
-          </div>
-
-          <button
-            type="button"
-            id="sound-toggle-btn"
-            onclick="toggleSound()"
-            class="flex items-center gap-1 rounded-xl border border-amber-300/40 bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold text-amber-200 transition hover:bg-slate-700 active:scale-95"
-            title="효과음/음성 켜기/끄기"
-          >
-            🔊 소리 ON
-          </button>
-
-          <button
-            type="button"
-            onclick="forceAppUpdate()"
-            class="rounded-xl border border-sky-400/40 bg-sky-950/70 px-2.5 py-1.5 text-xs font-extrabold text-sky-200 transition hover:bg-sky-900 active:scale-95"
-            title="최신 버전으로 업데이트(캐시 무시 새로고침)"
-          >
-            🔄 업데이트
+            🌅 처음 화면
           </button>
 
           <button
             type="button"
             onclick="resetCurrentLevel()"
-            class="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-slate-700 active:scale-95"
+            class="rounded-xl border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800 active:scale-95"
             title="현재 레벨 다시 풀기"
           >
             ↻
           </button>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="mt-3">
-        <div class="mb-1 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
-          <span class="text-amber-200" id="level-subtitle">Lv.1 · 선사시대·메소포타미아</span>
-          <span class="text-emerald-300" id="progress-text">0 / 10 해결</span>
-        </div>
-        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Toast Notification -->
-    <div id="toast-banner" class="mb-3 hidden rounded-xl border px-4 py-2 text-center text-xs font-extrabold shadow-md"></div>
-
-    <!-- Main 12-Column Responsive Layout -->
-    <main class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <!-- LEFT PANEL (lg:col-span-5): Era Banner + Compact Crossword Board -->
-      <section class="flex flex-col gap-3 lg:col-span-5">
-        <div class="overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900 shadow-lg">
-          <div id="era-banner" class="relative h-24 w-full overflow-hidden sm:h-28"></div>
-        </div>
-
-        <div class="parchment-card rounded-2xl border-2 border-amber-400/70 p-3">
-          <div class="mb-2 flex items-center justify-between text-xs font-extrabold text-amber-900">
-            <span>🧩 가로·세로 교차 퍼즐</span>
-            <span id="grid-stats-badge" class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950"></span>
-          </div>
-          <div class="custom-scroll flex justify-center overflow-x-auto py-1">
-            <div id="crossword-grid" class="grid gap-1"></div>
-          </div>
-          <p class="mt-2 text-center text-[11px] font-medium text-amber-900/70">
-            칸을 터치하면 해당 단어가 선택됩니다. 교차 칸 재터치 시 방향 전환!
-          </p>
-        </div>
-      </section>
-
-      <!-- RIGHT PANEL (lg:col-span-7): Active Clue Card + Explanation + Scrollable Clue Lists -->
-      <section class="flex flex-col gap-3 lg:col-span-7">
-        <div id="active-clue-bar" class="parchment-card rounded-2xl border-2 border-amber-400 p-4 sm:p-5"></div>
-        <div id="explanation-card" class="hidden rounded-2xl border-2 border-emerald-400/70 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 p-4 text-emerald-50 shadow-xl"></div>
-
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          <div class="rounded-2xl border border-slate-700/80 bg-slate-900/95 p-4 text-white shadow-md">
-            <h3 class="mb-2.5 flex items-center justify-between text-sm font-extrabold">
-              <span class="flex items-center gap-2 text-amber-300">
-                <span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span>
-                가로 열쇠 (Across)
-              </span>
-              <span id="across-count" class="text-xs font-bold text-slate-400">0</span>
-            </h3>
-            <div id="clues-across" class="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-700/80 bg-slate-900/95 p-4 text-white shadow-md">
-            <h3 class="mb-2.5 flex items-center justify-between text-sm font-extrabold">
-              <span class="flex items-center gap-2 text-sky-300">
-                <span class="inline-block h-3 w-3 rounded-full bg-sky-400"></span>
-                세로 열쇠 (Down)
-              </span>
-              <span id="down-count" class="text-xs font-bold text-slate-400">0</span>
-            </h3>
-            <div id="clues-down" class="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="mt-6 text-center text-[11px] font-medium text-slate-400">
-      모든 진행도(wh100_progress)·오답노트(wh100_wrong_notes)·소리 설정(wh100_sound)은 브라우저에 자동 저장됩니다.
-    </footer>
-  </div>
-
-  <!-- Persistent Wrong Answer Notebook Modal -->
-  <div id="wrong-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4">
-    <div class="anim-fade-up flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-rose-400/60 bg-slate-900 text-white shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-5 py-4">
-        <div>
-          <h2 class="font-serif-kr text-lg font-black text-rose-300">📒 오답노트 (다시 풀기)</h2>
-          <p class="text-xs font-medium text-slate-400">틀리거나 패스한 문제가 자동 저장됩니다. 맞히면 마스터 완료!</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="clearAllWrongNotes()" class="rounded-xl border border-rose-500/40 bg-rose-950/80 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-900">
-            오답 전체 비우기
-          </button>
-          <button type="button" onclick="closeWrongNoteModal()" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700">
-            닫기
-          </button>
-        </div>
-      </div>
-      <div id="wrong-note-list" class="custom-scroll space-y-3 overflow-y-auto p-4"></div>
-    </div>
-  </div>
-
-  <!-- 100-Level Era-Tabbed Select Modal -->
-  <div id="level-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-4">
-    <div class="anim-fade-up flex max-h-[90vh] w-full max-w-4xl flex-col rounded-3xl border border-amber-400/40 bg-slate-900 text-white shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-700 px-5 py-4">
-        <div>
-          <h2 class="font-serif-kr text-lg font-black text-amber-300">100레벨 시대순 세계사 여정</h2>
-          <p class="text-xs font-medium text-slate-400">시대를 선택해 1~100레벨을 탐색하고, 통과할 때마다 새 직위를 획득하세요.</p>
-        </div>
-        <button type="button" onclick="closeLevelModal()" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-extrabold text-slate-200 hover:bg-slate-700">
-          닫기
-        </button>
-      </div>
-      <div id="era-tabs" class="custom-scroll flex gap-1.5 overflow-x-auto border-b border-slate-800 px-4 py-2.5"></div>
-      <div id="level-grid" class="custom-scroll grid grid-cols-2 gap-2 overflow-y-auto p-4 sm:grid-cols-3 lg:grid-cols-5"></div>
-    </div>
-  </div>
-
-  <!-- Level Clear & Rank Promotion Modal -->
-  <div id="promotion-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm">
-    <div class="anim-fade-up parchment-card flex max-h-[88vh] w-full max-w-md flex-col rounded-3xl border-2 border-amber-400 p-5 text-center shadow-2xl">
-      <div class="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-3xl shadow-md">
-        👑
-      </div>
-      <div id="promo-level-label" class="text-xs font-extrabold text-amber-800">Lv.1 통과!</div>
-      <h2 class="font-serif-kr mt-0.5 text-2xl font-black text-slate-900">직위 승진! · 잘한다~</h2>
-      <div class="my-3 rounded-2xl border border-amber-300 bg-amber-50 p-3">
-        <div class="text-[11px] font-bold text-amber-700">획득한 새로운 직위</div>
-        <div id="promo-rank-title" class="font-serif-kr mt-0.5 text-xl font-black text-slate-900">견습 기록관</div>
-        <div id="promo-time-text" class="mt-1 text-[11px] font-bold text-slate-500">소요 시간 00:00</div>
-      </div>
-      <div id="promo-summary-list" class="custom-scroll mb-4 space-y-1.5 overflow-y-auto rounded-2xl bg-white/85 p-2.5 text-left"></div>
-      <div class="flex gap-2">
-        <button type="button" onclick="closePromotionModal(); openLevelModal();" class="flex-1 rounded-xl border border-slate-300 bg-slate-100 py-3 text-xs font-extrabold text-slate-700 hover:bg-slate-200">
-          레벨 목록
-        </button>
-        <button id="promo-next-btn" type="button" onclick="goNextLevel()" class="flex-1 rounded-xl bg-slate-900 py-3 text-xs font-extrabold text-amber-300 shadow-md transition hover:bg-slate-800 active:scale-95">
-          다음 레벨 도전 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. 6 Chronological Historical Eras (Lv.1 ~ Lv.100)
-    // =========================================================================
-    const ERA_GROUPS = [
-      { id: 'era1', name: '선사·4대 문명', range: [1, 15], full: '선사 시대 & 4대 문명' },
-      { id: 'era2', name: '그리스·로마', range: [16, 30], full: '고대 지중해 세계 (그리스·로마)' },
-      { id: 'era3', name: '이슬람·중세', range: [31, 50], full: '아시아·이슬람 & 유럽 중세' },
-      { id: 'era4', name: '르네상스·대항해', range: [51, 65], full: '르네상스·종교개혁·신항로·절대왕정' },
-      { id: 'era5', name: '시민·산업·제국', range: [66, 80], full: '시민혁명·산업혁명·제국주의' },
-      { id: 'era6', name: '세계대전·현대사', range: [81, 100], full: '세계대전·냉전 & 현대사' }
-    ];
-
-    function getEraGroupForLevel(lv) {
-      return ERA_GROUPS.find(g => lv >= g.range[0] && lv <= g.range[1]) || ERA_GROUPS[0];
-    }
-
-    // =========================================================================
-    // 2. 100 Unique Historical Rank Titles (Lv.1 '견습 기록관' ~ Lv.100 '세계사 대현자')
-    // =========================================================================
-    const RANKS = [
-      '견습 기록관', '구석기 관찰자', '신석기 정착민', '청동기 주조사', '점토판 수습생',
-      '점토판 필사생', '티그리스 서기관', '파피루스 수습생', '나일강 측량사', '피라미드 기록관',
-      '신전 문헌지기', '인더스 탐방객', '갑골문 해독사', '황허 문명 사관', '고대 문명 학도',
-      '아고라 청중', '폴리스 시민', '폴리스 기록원', '파르테논 감수관', '아테네 서기',
-      '헬레니즘 여행자', '알렉산드리아 학도', '원로원 참관인', '원로원 서기관', '로마 법학도',
-      '포에니 전사관', '지중해 항해사', '팍스로마나 사관', '콘스탄티노플 서기', '고대사 수석연구원',
-      '사막의 오아시스 상인', '메카 순례 기록관', '바그다드 학도', '지혜의 집 필사생', '아라베스크 장인',
-      '당나라 유학생', '비단길 행상', '장안 도서관 서기', '연대기 편수관', '송나라 문인',
-      '수도원 필사장', '봉건 영주 서기관', '길드 서기장', '십자군 기록관', '중세 대학 학도',
-      '칭기즈칸 역참사', '원나라 교류관', '명나라 항해 기록사', '청나라 사고전서 학자', '중세사 석학',
-      '피렌체 후원자', '인문주의 문인', '르네상스 화가', '활판 인쇄공', '종교개혁 논객',
-      '비텐베르크 학자', '제네바 기록관', '대항해 항법사', '신대륙 지도제작가', '희망봉 개척자',
-      '태평양 횡단자', '베르사유 서기관', '절대왕정 재상', '계몽 사상가', '근대 전환기 박사',
-      '권리장전 서기관', '독립선언 초안가', '삼권분립 연구원', '시민혁명 논객', '자유주의 기수',
-      '증기기관 기술자', '산업혁명 발명가', '방직공장 개혁가', '철도 시대 설계자', '자본주의 분석가',
-      '국민통일 기록관', '근대 외교관', '만국박람회 대표', '제국사 연구원', '세계사 박사',
-      '평화주의 논객', '국제연맹 서기', '대공황 경제분석가', '뉴딜 정책 연구원', '연합군 작전 기록관',
-      '평화 회의 기록장', '국제연합 외교관', '인권선언 수호자', '냉전사 분석가', '베를린 평화 증인',
-      '유럽통합 설계자', '세계무역 중재관', '우주 시대 기록관', '현대사 석학', '문명사 총감',
-      '세계유산 수호자', '인류사 편찬장', '시대 정신 계승자', '역사의 등불', '세계사 대현자'
-    ];
-
-    // =========================================================================
-    // 3. Unicode Hangul 초성 Extractor
-    // =========================================================================
-    const CHOSEONG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-    function getChoseong(str) {
-      return Array.from(String(str || '')).map(ch => {
-        const code = ch.charCodeAt(0);
-        if (code >= 0xAC00 && code <= 0xD7A3) {
-          return CHOSEONG_LIST[Math.floor((code - 0xAC00) / 588)];
-        }
-        return ch;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 4. Era-Matched Inline SVG Banners
-    // =========================================================================
-    function getEraVisual(eraId) {
-      if (eraId === 'era1') {
-        return {
-          bg: 'bg-gradient-to-br from-amber-950 via-yellow-900 to-stone-900',
-          caption: '선사 시대 · 메소포타미아 · 이집트 · 인도 · 중국',
-          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-            <circle cx="480" cy="30" r="18" fill="#fbbf24" opacity="0.85"/>
-            <polygon points="75,112 180,22 285,112" fill="#d97706" opacity="0.75"/>
-            <polygon points="210,112 310,36 410,112" fill="#f59e0b" opacity="0.6"/>
-            <polygon points="350,112 430,54 510,112" fill="#b45309" opacity="0.7"/>
-            <rect x="0" y="106" width="600" height="16" fill="#78350f" opacity="0.85"/>
-          </svg>`
-        };
-      }
-      if (eraId === 'era2') {
-        return {
-          bg: 'bg-gradient-to-br from-sky-900 via-indigo-900 to-slate-900',
-          caption: '지중해 고전 세계 · 파르테논과 콜로세움',
-          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-            <circle cx="110" cy="32" r="18" fill="#fde68a" opacity="0.8"/>
-            <polygon points="170,48 300,14 430,48" fill="#e2e8f0" opacity="0.9"/>
-            <rect x="185" y="48" width="230" height="8" fill="#cbd5e1"/>
-            <rect x="195" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
-            <rect x="243" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
-            <rect x="292" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
-            <rect x="340" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
-            <rect x="388" y="56" width="16" height="54" fill="#f8fafc" opacity="0.9"/>
-            <rect x="170" y="108" width="260" height="14" fill="#94a3b8"/>
-          </svg>`
-        };
-      }
-      if (eraId === 'era3') {
-        return {
-          bg: 'bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900',
-          caption: '이슬람·유럽 중세·동아시아 교류와 번영',
-          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-            <circle cx="490" cy="30" r="16" fill="#fef08a" opacity="0.85"/>
-            <path d="M210,112 Q300,6 390,112 Z" fill="#10b981" opacity="0.65"/>
-            <rect x="160" y="42" width="14" height="70" fill="#a7f3d0" opacity="0.55"/>
-            <rect x="426" y="42" width="14" height="70" fill="#a7f3d0" opacity="0.55"/>
-            <rect x="0" y="106" width="600" height="16" fill="#064e3b" opacity="0.9"/>
-          </svg>`
-        };
-      }
-      if (eraId === 'era4') {
-        return {
-          bg: 'bg-gradient-to-br from-purple-950 via-indigo-900 to-slate-900',
-          caption: '르네상스 · 종교개혁 · 신항로 개척 · 절대왕정',
-          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-            <circle cx="300" cy="40" r="22" fill="#fbbf24" opacity="0.8"/>
-            <path d="M215,92 Q300,115 385,92 L365,108 L235,108 Z" fill="#b45309"/>
-            <rect x="295" y="34" width="6" height="60" fill="#fde68a"/>
-            <polygon points="301,38 352,74 301,78" fill="#fef3c7" opacity="0.9"/>
-            <path d="M0,104 Q150,94 300,104 T600,104 L600,120 L0,120 Z" fill="#1e1b4b"/>
-          </svg>`
-        };
-      }
-      if (eraId === 'era5') {
-        return {
-          bg: 'bg-gradient-to-br from-slate-800 via-zinc-800 to-stone-900',
-          caption: '시민혁명 · 산업혁명 · 제국주의',
-          svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-            <circle cx="150" cy="60" r="28" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="10 6" opacity="0.75"/>
-            <circle cx="205" cy="84" r="18" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="7 5" opacity="0.75"/>
-            <rect x="340" y="54" width="160" height="60" fill="#475569"/>
-            <rect x="360" y="24" width="20" height="36" fill="#64748b"/>
-            <rect x="410" y="16" width="20" height="44" fill="#64748b"/>
-            <rect x="0" y="106" width="600" height="16" fill="#0f172a"/>
-          </svg>`
-        };
-      }
-      return {
-        bg: 'bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950',
-        caption: '제1·2차 세계대전 · 냉전 · 현대사',
-        svg: `<svg viewBox="0 0 600 120" class="h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-          <circle cx="300" cy="66" r="44" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
-          <ellipse cx="300" cy="66" rx="22" ry="44" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.4"/>
-          <line x1="256" y1="66" x2="344" y2="66" stroke="#38bdf8" stroke-width="2" opacity="0.4"/>
-          <circle cx="300" cy="66" r="7" fill="#fbbf24" opacity="0.9"/>
-          <rect x="0" y="108" width="600" height="14" fill="#020617"/>
-        </svg>`
-      };
-    }
-
-    // =========================================================================
-    // 5. RAW_LEVELS: Easy-to-Expand 10-Word Chronological Level Database
-    //    여기에 원하는 레벨 번호(예: 4: { title: '...', words: [10개] })를 추가하면
-    //    자동으로 확장 슬롯 대신 실제 문항으로 교체됩니다!
-    // =========================================================================
-    const RAW_LEVELS = {
-      1: {
-        title: '선사시대·메소포타미아',
-        era: '선사 시대 & 4대 문명',
-        words: [
-          { answer: '구석기', clue: '뗀석기를 사용하고 사냥과 채집으로 이동 생활을 한 시대입니다.', explanation: '불과 언어를 사용하며 동굴이나 막집에 살았습니다.' },
-          { answer: '신석기', clue: '농경과 목축이 시작되고 간석기와 토기를 사용한 시대입니다.', explanation: '식량 생산이 가능해지며 정착 생활과 촌락이 형성되었습니다.' },
-          { answer: '청동기', clue: '금속 도구를 처음 사용하며 계급과 국가가 등장한 시대입니다.', explanation: '사유재산과 빈부 격차가 커지며 지배층이 출현했습니다.' },
-          { answer: '메소포타미아', clue: '티그리스강과 유프라테스강 사이에서 발달한 세계 최초의 문명입니다.', explanation: '개방적 지형으로 잦은 침입이 있었고 현세적 문화가 발달했습니다.' },
-          { answer: '수메르', clue: '메소포타미아 남부에 우르·우루크 같은 도시 국가를 세운 민족입니다.', explanation: '쐐기 문자, 태음력, 60진법을 발명하며 인류 문명의 기초를 닦았습니다.' },
-          { answer: '쐐기문자', clue: '수메르인들이 점토판에 갈대 펜으로 새겨 만든 문자입니다.', explanation: '점토판을 구워 보관해 오늘날에도 많은 기록이 전해집니다.' },
-          { answer: '지구라트', clue: '메소포타미아 도시의 중심에 세워진 계단식 신전 탑입니다.', explanation: '신권 정치를 상징하는 거대한 벽돌 건축물입니다.' },
-          { answer: '함무라비법전', clue: '바빌로니아 왕국이 편찬한 "눈에는 눈, 이에는 이" 보복주의 법전입니다.', explanation: '신분에 따라 형벌이 다르게 적용된 고대 성문 법전입니다.' },
-          { answer: '태음력', clue: '달의 모양 변화를 기준으로 만든 메소포타미아의 달력입니다.', explanation: '1년을 12달로 나누는 역법 체계로 발전했습니다.' },
-          { answer: '페니키아', clue: '지중해 해상 무역으로 번영하고 표음 문자를 만든 민족입니다.', explanation: '페니키아 문자는 그리스·로마를 거쳐 오늘날 알파벳의 기원이 되었습니다.' }
-        ]
-      },
-      2: {
-        title: '이집트·인도·중국 문명',
-        era: '선사 시대 & 4대 문명',
-        words: [
-          { answer: '나일강', clue: '정기적인 범람으로 이집트 문명을 풍요롭게 만든 강입니다.', explanation: '측량술, 기하학, 태양력이 발달하는 배경이 되었습니다.' },
-          { answer: '파라오', clue: '고대 이집트에서 신의 아들로 숭배받은 절대 군주입니다.', explanation: '강력한 신권 정치를 바탕으로 피라미드와 스핑크스를 세웠습니다.' },
-          { answer: '피라미드', clue: '이집트 파라오의 거대한 무덤이자 영혼 불멸 사상의 상징입니다.', explanation: '내세적 세계관을 보여주는 대표적 석조 건축물입니다.' },
-          { answer: '파피루스', clue: '이집트에서 갈대 줄기를 얇게 펴서 만든 종이 재료입니다.', explanation: '사자의 서 등 다양한 기록물을 남기는 데 사용되었습니다.' },
-          { answer: '태양력', clue: '나일강 범람을 예측하기 위해 만든 1년 365일 기준 달력입니다.', explanation: '로마의 율리우스력을 거쳐 현대 달력의 기원이 되었습니다.' },
-          { answer: '하라파', clue: '모헨조다로와 함께 인더스강 유역에서 발달한 고대 계획도시입니다.', explanation: '벽돌 건물, 하수 시설, 공중목욕탕 등 체계적 도시 구조를 갖추었습니다.' },
-          { answer: '카스트제', clue: '아리아인이 원주민을 지배하며 만든 인도의 엄격한 신분 제도입니다.', explanation: '브라만·크샤트리아·바이샤·수드라의 4계급으로 구성되었습니다.' },
-          { answer: '갑골문자', clue: '상(은)나라에서 점을 치고 거북 등껍질이나 소 뼈에 새긴 문자입니다.', explanation: '오늘날 한자의 기원이 된 고대 상형 문자입니다.' },
-          { answer: '봉건제', clue: '주나라가 혈연관계를 바탕으로 제후에게 영토를 나누어 다스린 제도입니다.', explanation: '넓은 영토를 효율적으로 통치하기 위한 지방 분권 제도입니다.' },
-          { answer: '천명사상', clue: '왕의 통치 권한이 하늘에서 비롯된다는 주나라의 정치 이념입니다.', explanation: '덕이 없는 왕은 하늘의 뜻을 잃고 교체될 수 있다는 역성혁명의 근거가 되었습니다.' }
-        ]
-      },
-      3: {
-        title: '그리스·폴리스',
-        era: '고대 지중해 세계 (그리스·로마)',
-        words: [
-          { answer: '폴리스', clue: '고대 그리스에 형성된 아테네·스파르타 같은 도시 국가입니다.', explanation: '산악 지형이 많아 작은 도시 국가 단위로 독립 발전했습니다.' },
-          { answer: '아고라', clue: '그리스 폴리스에서 시민들이 모여 토론하고 거래하던 광장입니다.', explanation: '정치적 여론 형성과 경제 활동의 중심지였습니다.' },
-          { answer: '아크로폴리스', clue: '폴리스의 높은 언덕에 신전을 세워 만든 종교·방어 중심지입니다.', explanation: '아테네의 파르테논 신전이 대표적입니다.' },
-          { answer: '아테네', clue: '해상 무역이 발달하고 직접 민주 정치가 꽃핀 그리스 폴리스입니다.', explanation: '민회를 중심으로 시민이 직접 정치에 참여했습니다.' },
-          { answer: '스파르타', clue: '소수의 도리아인이 다수 주민을 통제하기 위해 군국주의를 택한 폴리스입니다.', explanation: '엄격한 군사 훈련과 집단생활을 중시했습니다.' },
-          { answer: '페리클레스', clue: '아테네 직접 민주 정치를 전성기로 이끈 정치가입니다.', explanation: '민회의 권한을 강화하고 공직 수당제를 도입했습니다.' },
-          { answer: '도편추방제', clue: '아테네에서 참주 출현을 막기 위해 도편에 이름을 적어 추방한 제도입니다.', explanation: '클레이스테네스가 민주 정치를 지키기 위해 마련했습니다.' },
-          { answer: '파르테논', clue: '아테네의 수호신 아테나에게 바친 대표적 도리아식 신전입니다.', explanation: '조화와 균형미를 갖춘 고대 그리스 건축의 걸작입니다.' },
-          { answer: '올림피아', clue: '그리스인들이 제우스 신에게 바치는 제전 경기를 연 도시입니다.', explanation: '오늘날 근대 올림픽의 기원이 되었습니다.' },
-          { answer: '소크라테스', clue: '절대적 진리를 탐구하며 ‘너 자신을 알라’고 강조한 철학자입니다.', explanation: '소피스트의 상대주의를 비판하고 보편적 도덕을 추구했습니다.' }
-        ]
-      },
-      16: {
-        title: '로마 제국',
-        era: '고대 지중해 세계 (그리스·로마)',
-        words: [
-          { answer: '원로원', clue: '로마 공화정 시기에 국가의 중요 정책을 결정한 귀족 합의체입니다.', explanation: '막강한 권위를 행사하며 로마의 대외 확장을 이끌었습니다.' },
-          { answer: '호민관', clue: '로마 평민들의 권익을 지키기 위해 설치된 관직입니다.', explanation: '원로원과 집정관의 결정을 거부할 수 있는 거부권을 가졌습니다.' },
-          { answer: '포에니전쟁', clue: '카르타고와 로마가 지중해 해상 패권을 두고 벌인 전쟁입니다.', explanation: '로마가 승리하며 지중해 세계의 주인이 되었습니다.' },
-          { answer: '한니발', clue: '포에니 전쟁에서 알프스산맥을 넘어 로마를 위협한 카르타고 장군입니다.', explanation: '칸나이 전투에서 대승을 거둔 고대 최고의 명장 중 한 명입니다.' },
-          { answer: '카이사르', clue: '갈리아 원정 후 종신 독재관이 되었다가 원로원 세력에게 암살된 인물입니다.', explanation: '율리우스력을 제정하고 로마 제정 전환의 발판을 놓았습니다.' },
-          { answer: '아우구스투스', clue: '로마의 초대 황제로 사실상 제정 시대를 연 옥타비아누스의 존칭입니다.', explanation: '로마의 평화(팍스 로마나) 시대를 열었습니다.' },
-          { answer: '콜로세움', clue: '로마 제정 시대에 세워진 거대한 원형 경기장입니다.', explanation: '검투사 경기와 시민 오락 행사가 열렸던 건축물입니다.' },
-          { answer: '밀라노칙령', clue: '313년 콘스탄티누스 황제가 크리스트교를 공인한 칙령입니다.', explanation: '박해받던 크리스트교가 로마 전역으로 확산되는 계기가 되었습니다.' },
-          { answer: '테오도시우스', clue: '크리스트교를 로마의 국교로 삼은 황제입니다.', explanation: '사후 제국이 동로마와 서로마로 영구 분열되었습니다.' },
-          { answer: '유스티니아누스', clue: '동로마 제국의 전성기를 이끌며 대규모 법전을 편찬한 황제입니다.', explanation: '성 소피아 대성당을 건립하고 옛 로마 영토를 상당 부분 회복했습니다.' }
-        ]
-      },
-      31: {
-        title: '이슬람·유럽 중세',
-        era: '아시아·이슬람 & 유럽 중세',
-        words: [
-          { answer: '무함마드', clue: '7세기 아라비아반도에서 이슬람교를 창시한 예언자입니다.', explanation: '유일신 알라를 믿으며 평등과 구제를 강조했습니다.' },
-          { answer: '헤지라', clue: '622년 무함마드가 메카에서 메디나로 이주한 사건입니다.', explanation: '이슬람력(히즈라력)의 원년이 되는 중요 사건입니다.' },
-          { answer: '쿠란', clue: '무함마드가 알라로부터 받은 계시를 기록한 이슬람교 경전입니다.', explanation: '아랍어 사용과 이슬람 공동체 결속의 중심이 되었습니다.' },
-          { answer: '아바스왕조', clue: '바그다드를 수도로 삼아 ‘지혜의 집’을 세우고 번영한 왕조입니다.', explanation: '탈라스 전투 승리 후 제지법이 서양에 전파되었습니다.' },
-          { answer: '모스크', clue: '이슬람교도들이 예배를 드리는 사원을 가리킵니다.', explanation: '돔과 첨탑, 아라베스크 무늬가 특징입니다.' },
-          { answer: '봉건제', clue: '중세 서유럽에서 주군과 봉신이 토지를 매개로 맺은 계약 제도입니다.', explanation: '주종 관계와 장원제가 결합해 지방 분권 사회를 이루었습니다.' },
-          { answer: '장원', clue: '중세 서유럽 영주와 농노가 구성한 자급자족적 농촌 경제 단위입니다.', explanation: '영주의 성, 교회, 농노의 경작지로 이루어졌습니다.' },
-          { answer: '십자군전쟁', clue: '성지 예루살렘 회복을 명분으로 교황이 주도한 대규모 원정입니다.', explanation: '교황권이 약화되고 동방 무역과 도시가 발달했습니다.' },
-          { answer: '길드', clue: '중세 유럽 도시에서 상인이나 수공업자들이 만든 동업 조합입니다.', explanation: '회원들의 이익을 보호하고 도시 자치 발전에 기여했습니다.' },
-          { answer: '스콜라철학', clue: '중세 유럽에서 신앙과 이성의 조화를 추구한 대표적 철학입니다.', explanation: '토마스 아퀴나스의 『신학대전』으로 집대성되었습니다.' }
-        ]
-      },
-      51: {
-        title: '르네상스·대항해',
-        era: '르네상스·종교개혁·신항로·절대왕정',
-        words: [
-          { answer: '르네상스', clue: '14세기 이탈리아에서 시작된 고대 그리스·로마 문화 부흥 운동입니다.', explanation: '신 중심에서 인간 중심(인문주의)으로 세계관이 전환되었습니다.' },
-          { answer: '인문주의', clue: '인간의 개성과 이성, 현세적 가치를 존중한 르네상스 사상입니다.', explanation: '문학·예술·과학 등 다방면에서 창조적 성과를 낳았습니다.' },
-          { answer: '다빈치', clue: '「모나리자」와 「최후의 만찬」을 그린 르네상스 대표 천재 예술가입니다.', explanation: '미술뿐 아니라 해부학·공학·건축 등에서도 뛰어났습니다.' },
-          { answer: '마키아벨리', clue: '『군주론』에서 강력한 군주에 의한 통일을 주장한 사상가입니다.', explanation: '정치와 도덕을 분리하며 근대 정치학의 기초를 열었습니다.' },
-          { answer: '구텐베르크', clue: '독일에서 금속 활판 인쇄술을 발명해 지식 보급을 혁신한 인물입니다.', explanation: '르네상스와 종교 개혁이 빠르게 확산되는 데 결정적 역할을 했습니다.' },
-          { answer: '루터', clue: '1517년 95개조 반박문을 발표하며 종교 개혁을 시작한 신학자입니다.', explanation: '오직 믿음과 성서를 강조하며 면벌부 판매를 비판했습니다.' },
-          { answer: '칼뱅', clue: '인간의 구원은 신이 미리 정했다는 예정설을 주장한 종교 개혁가입니다.', explanation: '근면과 검약을 강조하며 상공업자들의 지지를 받았습니다.' },
-          { answer: '콜럼버스', clue: '1492년 대서양을 건너 아메리카에 도착한 탐험가입니다.', explanation: '에스파냐 왕실의 후원으로 신항로 개척에 나섰습니다.' },
-          { answer: '바스쿠다가마', clue: '1498년 아프리카 최남단을 돌아 인도에 도착한 포르투갈 탐험가입니다.', explanation: '유럽과 인도를 잇는 직항로를 개척했습니다.' },
-          { answer: '마젤란', clue: '그의 함대가 최초로 세계 일주에 성공하며 지구 구형설을 입증했습니다.', explanation: '태평양이라는 이름을 붙인 항해가로 유명합니다.' }
-        ]
-      }
-    };
-
-    // Sample 10-word playable pool for fallback expansion slots (ensures Lv.1~100 ALL work immediately)
-    const EXPANSION_POOL = [
-      { answer: '세계화', clue: '[추가 문항 확장 슬롯] 세계 각국이 경제·문화·정보 면에서 하나로 연결되는 현상입니다.', explanation: '교류 확대와 함께 빈부 격차·환경 문제 해결이 과제로 남았습니다.' },
-      { answer: '산업혁명', clue: '[추가 문항 확장 슬롯] 18세기 후반 영국에서 증기 기관 발명으로 시작된 생산 방식의 대변화입니다.', explanation: '가내 수공업에서 공장제 기계 공업으로 전환되었습니다.' },
-      { answer: '프랑스혁명', clue: '[추가 문항 확장 슬롯] 1789년 바스티유 감옥 습격으로 시작된 대표적 시민 혁명입니다.', explanation: '자유·평등·박애의 인권 선언이 유럽 민주주의의 기초가 되었습니다.' },
-      { answer: '명예혁명', clue: '[추가 문항 확장 슬롯] 1688년 영국에서 유혈 없이 의회 중심 정치를 확립한 혁명입니다.', explanation: '권리 장전이 승인되며 입헌 군주제의 기틀이 마련되었습니다.' },
-      { answer: '베르사유조약', clue: '[추가 문항 확장 슬롯] 제1차 세계 대전 후 독일에 막대한 배상금을 부과한 조약입니다.', explanation: '독일 국민의 불만을 키워 훗날 나치당 집권의 배경이 되었습니다.' },
-      { answer: '대공황', clue: '[추가 문항 확장 슬롯] 1929년 미국 뉴욕 증시 폭락으로 시작된 세계적 경제 위기입니다.', explanation: '대규모 실업이 발생하며 블록 경제가 강화되었습니다.' },
-      { answer: '뉴딜정책', clue: '[추가 문항 확장 슬롯] 대공황 극복을 위해 루스벨트 대통령이 국가 개입을 통해 추진한 정책입니다.', explanation: '공공사업 확대와 사회 보장 제도 강화를 추진했습니다.' },
-      { answer: '국제연합', clue: '[추가 문항 확장 슬롯] 제2차 세계 대전 이후 세계 평화 유지를 위해 창설된 국제 기구입니다.', explanation: '국제 연맹의 한계를 보완해 평화 유지군 등을 운영합니다.' },
-      { answer: '베를린장벽', clue: '[추가 문항 확장 슬롯] 독일 분단의 상징으로 1989년 시민들에 의해 무너진 장벽입니다.', explanation: '붕괴 이후 독일 통일과 냉전 종식의 상징이 되었습니다.' },
-      { answer: '유럽연합', clue: '[추가 문항 확장 슬롯] 유럽 국가들이 경제·정치 통합을 위해 1993년 출범시킨 연합체입니다.', explanation: '단일 화폐 유로화를 도입하고 역내 협력을 강화했습니다.' }
-    ];
-
-    // Build complete 100-level array seamlessly
-    const LEVELS = Array.from({ length: 100 }, (_, i) => {
-      const lv = i + 1;
-      const group = getEraGroupForLevel(lv);
-      const raw = RAW_LEVELS[lv];
-      if (raw && Array.isArray(raw.words) && raw.words.length > 0) {
-        return { level: lv, title: raw.title, eraId: group.id, era: raw.era || group.full, isReal: true, words: raw.words };
-      }
-      return {
-        level: lv,
-        title: `${group.name} #${lv}`,
-        eraId: group.id,
-        era: group.full,
-        isReal: false,
-        words: EXPANSION_POOL.map(w => ({ ...w }))
-      };
-    });
-
-    // =========================================================================
-    // 6. Collision-Free Auto-Placement Crossword Engine
-    // =========================================================================
-    function getBounds(grid) {
-      let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
-      for (const k of grid.keys()) {
-        const [r, c] = k.split(',').map(Number);
-        if (r < minR) minR = r;
-        if (r > maxR) maxR = r;
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-      }
-      return isFinite(minR) ? { minR, maxR, minC, maxC } : { minR: 0, maxR: 0, minC: 0, maxC: 0 };
-    }
-
-    function generateCrossword(levelData) {
-      const words = levelData.words.map((w, idx) => ({
-        ...w,
-        id: `lv${levelData.level}_w${idx + 1}`,
-        chars: Array.from(w.answer)
-      }));
-      const sorted = [...words].sort((a, b) => b.chars.length - a.chars.length);
-      const grid = new Map();
-      const placed = [];
-      const key = (r, c) => `${r},${c}`;
-
-      function canPlace(chars, row, col, dir) {
-        const dr = dir === 'across' ? 0 : 1;
-        const dc = dir === 'across' ? 1 : 0;
-        if (grid.has(key(row - dr, col - dc))) return false;
-        if (grid.has(key(row + dr * chars.length, col + dc * chars.length))) return false;
-        let intersections = 0;
-        for (let i = 0; i < chars.length; i++) {
-          const r = row + dr * i, c = col + dc * i;
-          const existing = grid.get(key(r, c));
-          if (existing) {
-            if (existing.char !== chars[i]) return false;
-            if (dir === 'across' && existing.across) return false;
-            if (dir === 'down' && existing.down) return false;
-            intersections++;
-          } else {
-            const nr1 = r + (dir === 'across' ? -1 : 0), nc1 = c + (dir === 'across' ? 0 : -1);
-            const nr2 = r + (dir === 'across' ? 1 : 0), nc2 = c + (dir === 'across' ? 0 : 1);
-            if (grid.has(key(nr1, nc1)) || grid.has(key(nr2, nc2))) return false;
-          }
-        }
-        return { ok: true, intersections };
-      }
-
-      function placeWord(word, row, col, dir) {
-        const dr = dir === 'across' ? 0 : 1;
-        const dc = dir === 'across' ? 1 : 0;
-        word.chars.forEach((ch, i) => {
-          const r = row + dr * i, c = col + dc * i;
-          const k = key(r, c);
-          const cur = grid.get(k) || { char: ch, across: false, down: false };
-          cur.char = ch;
-          if (dir === 'across') cur.across = true; else cur.down = true;
-          grid.set(k, cur);
-        });
-        placed.push({ ...word, row, col, direction: dir });
-      }
-
-      if (sorted.length > 0) placeWord(sorted[0], 0, 0, 'across');
-
-      const unplaced = [];
-      for (let wi = 1; wi < sorted.length; wi++) {
-        const w = sorted[wi];
-        let best = null;
-        for (const p of placed) {
-          const tryDir = p.direction === 'across' ? 'down' : 'across';
-          for (let pi = 0; pi < p.chars.length; pi++) {
-            const pr = p.row + (p.direction === 'across' ? 0 : pi);
-            const pc = p.col + (p.direction === 'across' ? pi : 0);
-            for (let ci = 0; ci < w.chars.length; ci++) {
-              if (w.chars[ci] !== p.chars[pi]) continue;
-              const sr = pr - (tryDir === 'across' ? 0 : ci);
-              const sc = pc - (tryDir === 'across' ? ci : 0);
-              const res = canPlace(w.chars, sr, sc, tryDir);
-              if (res && res.ok && (!best || res.intersections > best.intersections)) {
-                best = { row: sr, col: sc, dir: tryDir, intersections: res.intersections };
-              }
-            }
-          }
-        }
-        if (best) placeWord(w, best.row, best.col, best.dir);
-        else unplaced.push(w);
-      }
-
-      let bounds = getBounds(grid);
-      for (const w of unplaced) {
-        placeWord(w, bounds.maxR + 2, bounds.minC, 'across');
-        bounds = getBounds(grid);
-      }
-
-      bounds = getBounds(grid);
-      const rows = bounds.maxR - bounds.minR + 1;
-      const cols = bounds.maxC - bounds.minC + 1;
-      const normalizedWords = placed.map(w => ({ ...w, row: w.row - bounds.minR, col: w.col - bounds.minC }));
-
-      normalizedWords.sort((a, b) => (a.row - b.row) || (a.col - b.col) || (a.direction === 'across' ? -1 : 1));
-      const startMap = new Map();
-      let numCounter = 1;
-      normalizedWords.forEach(w => {
-        const sk = `${w.row},${w.col}`;
-        if (!startMap.has(sk)) startMap.set(sk, numCounter++);
-        w.num = startMap.get(sk);
-      });
-
-      const cellMap = {};
-      normalizedWords.forEach(w => {
-        w.chars.forEach((ch, i) => {
-          const r = w.row + (w.direction === 'across' ? 0 : i);
-          const c = w.col + (w.direction === 'across' ? i : 0);
-          const ck = `${r},${c}`;
-          if (!cellMap[ck]) cellMap[ck] = { char: ch, wordIds: [], numbers: [] };
-          cellMap[ck].wordIds.push(w.id);
-          if (i === 0 && !cellMap[ck].numbers.includes(w.num)) cellMap[ck].numbers.push(w.num);
-        });
-      });
-
-      return { rows, cols, words: normalizedWords, cellMap };
-    }
-
-    // =========================================================================
-    // 7. Confetti Canvas Animation
-    // =========================================================================
-    const canvas = document.getElementById('confetti-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let confettiAnimId = null;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function burstConfetti() {
-      const colors = ['#fbbf24', '#f59e0b', '#fef3c7', '#38bdf8', '#fde047', '#ffffff'];
-      for (let i = 0; i < 72; i++) {
-        particles.push({
-          x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
-          y: canvas.height * 0.42,
-          vx: (Math.random() - 0.5) * 12,
-          vy: (Math.random() - 1.18) * 13,
-          size: Math.random() * 7 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vr: (Math.random() - 0.5) * 13,
-          alpha: 1
-        });
-      }
-      if (!confettiAnimId) loopConfetti();
-    }
-
-    function loopConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rotation += p.vr; p.alpha -= 0.014;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-        ctx.restore();
-      });
-      particles = particles.filter(p => p.alpha > 0 && p.y < canvas.height + 24);
-      if (particles.length > 0) confettiAnimId = requestAnimationFrame(loopConfetti);
-      else { confettiAnimId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-    }
-
-    // =========================================================================
-    // 8. Web Audio API Brass Trumpet Fanfare + Web Speech API '잘한다~' Voice
-    // =========================================================================
-    const SOUND_KEY = 'wh100_sound';
-    let soundEnabled = true;
-    try {
-      if (localStorage.getItem(SOUND_KEY) === 'off') soundEnabled = false;
-    } catch (e) {}
-
-    let audioCtx = null;
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      return audioCtx;
-    }
-
-    function updateSoundButton() {
-      const btn = document.getElementById('sound-toggle-btn');
-      if (!btn) return;
-      if (soundEnabled) {
-        btn.innerHTML = '🔊 소리 ON';
-        btn.className = 'flex items-center gap-1 rounded-xl border border-amber-300/40 bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold text-amber-200 transition hover:bg-slate-700 active:scale-95';
-      } else {
-        btn.innerHTML = '🔇 소리 OFF';
-        btn.className = 'flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-800 active:scale-95';
-      }
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (e) {}
-      updateSoundButton();
-      if (soundEnabled) {
-        getAudioCtx();
-        playBrassNote(523.25, 0, 0.16, 0.14);
-      }
-    }
-
-    function playBrassNote(freq, startOffset, duration, peakGain = 0.18) {
-      const ctxA = getAudioCtx();
-      if (!ctxA) return;
-      const now = ctxA.currentTime + startOffset;
-      const masterGain = ctxA.createGain();
-      const filter = ctxA.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.Q.setValueAtTime(2.2, now);
-      filter.frequency.setValueAtTime(freq * 1.1, now);
-      filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 6.5, 4800), now + 0.045);
-      filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 3.2, 2600), now + duration * 0.85);
-
-      masterGain.gain.setValueAtTime(0.0001, now);
-      masterGain.gain.linearRampToValueAtTime(peakGain, now + 0.03);
-      masterGain.gain.setValueAtTime(peakGain * 0.82, now + Math.max(0.06, duration * 0.7));
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      [-5, 0, 5].forEach((detuneCents, idx) => {
-        const osc = ctxA.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.setValueAtTime(detuneCents, now);
-        const vg = ctxA.createGain();
-        vg.gain.setValueAtTime(idx === 1 ? 0.5 : 0.25, now);
-        osc.connect(vg);
-        vg.connect(filter);
-        osc.start(now);
-        osc.stop(now + duration + 0.03);
-      });
-      filter.connect(masterGain);
-      masterGain.connect(ctxA.destination);
-    }
-
-    function playCheeringVoice() {
-      if (!soundEnabled) return;
-      // -----------------------------------------------------------------------
-      // [커스텀 음성 파일 교체 안내]
-      // 나중에 직접 녹음하거나 정식 라이선스를 확보한 'cheering.mp3' 파일을
-      // GitHub 저장소에 함께 올린 뒤, 아래 두 줄의 주석을 풀면 mp3 음성이 재생됩니다.
-      //
-      // const customAudio = new Audio('cheering.mp3');
-      // customAudio.play().catch(() => {});
-      // return;
-      // -----------------------------------------------------------------------
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance('잘한다~');
-          utter.lang = 'ko-KR';
-          utter.rate = 1.05;
-          utter.pitch = 1.15;
-          utter.volume = 1.0;
-          window.speechSynthesis.speak(utter);
-        } catch (e) {}
-      }
-    }
-
-    function playTrumpetFanfare(isLevelClear = false) {
-      if (!soundEnabled) return;
-      if (!isLevelClear) {
-        playBrassNote(261.63, 0.00, 0.14, 0.15);
-        playBrassNote(329.63, 0.11, 0.14, 0.16);
-        playBrassNote(392.00, 0.22, 0.14, 0.17);
-        playBrassNote(261.63, 0.34, 0.68, 0.11);
-        playBrassNote(329.63, 0.34, 0.68, 0.11);
-        playBrassNote(392.00, 0.34, 0.68, 0.12);
-        playBrassNote(523.25, 0.34, 0.72, 0.18);
-      } else {
-        playBrassNote(392.00, 0.00, 0.13, 0.16);
-        playBrassNote(392.00, 0.15, 0.13, 0.16);
-        playBrassNote(392.00, 0.30, 0.13, 0.17);
-        playBrassNote(523.25, 0.46, 0.30, 0.19);
-        playBrassNote(130.81, 0.46, 0.90, 0.14);
-        playBrassNote(659.25, 0.74, 0.28, 0.19);
-        playBrassNote(196.00, 0.74, 0.95, 0.13);
-        playBrassNote(261.63, 1.00, 1.15, 0.11);
-        playBrassNote(392.00, 1.00, 1.15, 0.12);
-        playBrassNote(523.25, 1.00, 1.15, 0.13);
-        playBrassNote(783.99, 1.00, 1.25, 0.20);
-        // Play cheerful Korean voice '잘한다~' right after the coronation fanfare
-        setTimeout(() => playCheeringVoice(), 1150);
-      }
-    }
-
-    function playWrongThud() {
-      if (!soundEnabled) return;
-      const ctxA = getAudioCtx();
-      if (!ctxA) return;
-      const now = ctxA.currentTime;
-      const osc = ctxA.createOscillator();
-      const gain = ctxA.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(175, now);
-      osc.frequency.exponentialRampToValueAtTime(92, now + 0.16);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      osc.connect(gain);
-      gain.connect(ctxA.destination);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    }
-
+<!-- ... existing code ... -->
     function forceAppUpdate() {
       const url = new URL(window.location.href);
       url.searchParams.set('v', String(Date.now()));
       window.location.replace(url.toString());
     }
 
-    // =========================================================================
-    // 9. State & LocalStorage Persistence ('wh100_progress', 'wh100_wrong_notes')
-    // =========================================================================
-    const PROGRESS_KEY = 'wh100_progress';
-    const WRONG_NOTES_KEY = 'wh100_wrong_notes';
-
-    let saved = {
-      unlockedLevel: 1,
-      currentRank: RANKS[0],
-      clearedLevels: {}
-    };
-
-    try {
-      const raw = localStorage.getItem(PROGRESS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          saved = {
-            unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedLevel) || 1)),
-            currentRank: parsed.currentRank || RANKS[0],
-            clearedLevels: parsed.clearedLevels && typeof parsed.clearedLevels === 'object' ? parsed.clearedLevels : {}
-          };
+    // Opening / Title Screen Controls
+    function updateIntroScreenUI() {
+      const startBtn = document.getElementById('intro-start-btn');
+      const rankPill = document.getElementById('intro-rank-pill');
+      const hintEl = document.getElementById('intro-progress-hint');
+      if (rankPill) rankPill.textContent = saved.currentRank || RANKS[0];
+      if (startBtn) {
+        if (saved.unlockedLevel > 1) {
+          startBtn.textContent = `Lv.${saved.unlockedLevel} 여정 이어하기 →`;
+          if (hintEl) hintEl.textContent = `저장된 기록(${Object.keys(saved.clearedLevels).length}/100 레벨 완료)에서 바로 이어갑니다`;
+        } else {
+          startBtn.textContent = '여정 시작하기 →';
+          if (hintEl) hintEl.textContent = '터치 한 번으로 1인칭 탐험과 퀴즈가 시작됩니다';
         }
       }
-    } catch (e) {}
-
-    function persist() {
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(saved)); } catch (e) {}
     }
 
-    let wrongNotes = [];
-    try {
-      const wnRaw = localStorage.getItem(WRONG_NOTES_KEY);
-      if (wnRaw) {
-        const parsedWn = JSON.parse(wnRaw);
-        if (Array.isArray(parsedWn)) wrongNotes = parsedWn;
+    function startJourneyFromIntro() {
+      const intro = document.getElementById('intro-screen');
+      if (intro) {
+        intro.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          intro.classList.add('hidden');
+        }, 700);
       }
-    } catch (e) {}
-
-    function persistWrongNotes() {
-      try { localStorage.setItem(WRONG_NOTES_KEY, JSON.stringify(wrongNotes)); } catch (e) {}
-      updateWrongNoteBadge();
-    }
-
-    function updateWrongNoteBadge() {
-      const badge = document.getElementById('wrong-note-badge');
-      if (!badge) return;
-      if (wrongNotes.length > 0) {
-        badge.textContent = wrongNotes.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.textContent = '0';
-        badge.classList.add('hidden');
+      // Unlock Web Audio API context and start era-adaptive ambient BGM if enabled
+      if (bgmEnabled) {
+        getAudioCtx(true);
+        startBgmLoop();
+        playBgmStep();
+      } else if (soundEnabled) {
+        getAudioCtx(false);
       }
-    }
-
-    function addWrongNote(word, levelNum, era) {
-      if (!word || !word.answer) return;
-      const key = normalize(word.answer);
-      if (!wrongNotes.some(n => normalize(n.answer) === key)) {
-        wrongNotes.unshift({
-          id: `${levelNum}_${key}`,
-          level: levelNum,
-          era: era || '',
-          answer: word.answer,
-          clue: word.clue,
-          explanation: word.explanation || ''
-        });
-        persistWrongNotes();
-      }
-    }
-
-    function buildMultipleChoices(correctAnswer) {
-      const pool = [];
-      const target = normalize(correctAnswer);
-      LEVELS.forEach(l => {
-        if (l.isReal || l.level === 1) {
-          l.words.forEach(w => {
-            if (normalize(w.answer) !== target && !pool.includes(w.answer)) pool.push(w.answer);
-          });
-        }
-      });
-      EXPANSION_POOL.forEach(w => {
-        if (normalize(w.answer) !== target && !pool.includes(w.answer)) pool.push(w.answer);
-      });
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      const options = [correctAnswer, ...pool.slice(0, 3)];
-      for (let i = options.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [options[i], options[j]] = [options[j], options[i]];
-      }
-      return options;
-    }
-
-    const state = {
-      currentLevel: 1,
-      activeEraTab: 'era1',
-      board: null,
-      activeWordId: null,
-      revealedLetters: {},
-      solvedIds: new Set(),
-      passedIds: new Set(),
-      usedChoseong: new Set(),
-      usedFirst: new Set(),
-      usedLast: new Set(),
-      sparkleKeys: new Set(),
-      lastSolvedWord: null,
-      wrongFlash: false,
-      levelDone: false,
-      elapsedSeconds: 0,
-      timerId: null,
-      toastTimerId: null,
-      showChoices: false,
-      choiceOptions: [],
-      choiceWrongOption: null,
-      activeNoteQuizId: null,
-      activeNoteShowExp: {},
-      activeNoteChoices: {}
-    };
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
-
-    function normalize(str) {
-      return String(str || '').replace(/\s+/g, '').trim();
-    }
-
-    function getWordCellKeys(word) {
-      const keys = [];
-      for (let i = 0; i < word.chars.length; i++) {
-        const r = word.row + (word.direction === 'across' ? 0 : i);
-        const c = word.col + (word.direction === 'across' ? i : 0);
-        keys.push(`${r},${c}`);
-      }
-      return keys;
-    }
-
-    function getActiveWord() {
-      return state.board.words.find(w => w.id === state.activeWordId) || state.board.words[0];
-    }
-
-    function startTimer() {
-      if (state.timerId) clearInterval(state.timerId);
-      state.timerId = setInterval(() => {
-        if (!state.levelDone) {
-          state.elapsedSeconds++;
-          const el = document.getElementById('timer-display');
-          if (el) el.textContent = formatTime(state.elapsedSeconds);
-        }
-      }, 1000);
-    }
-
-    function showToast(msg, type = 'info') {
-      const el = document.getElementById('toast-banner');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = `mb-3 rounded-xl border px-4 py-2 text-center text-xs font-extrabold shadow-md anim-fade-up ${
-        type === 'error'
-          ? 'border-rose-400/60 bg-rose-950/90 text-rose-100'
-          : 'border-amber-400/50 bg-slate-900/95 text-amber-200'
-      }`;
-      el.classList.remove('hidden');
-      if (state.toastTimerId) clearTimeout(state.toastTimerId);
-      state.toastTimerId = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    function triggerFloatingAnswer(answerText) {
-      const popup = document.getElementById('floating-answer-popup');
-      const textEl = document.getElementById('floating-answer-text');
-      if (!popup || !textEl) return;
-      textEl.textContent = answerText;
-      popup.classList.remove('hidden', 'anim-pop-settle');
-      void popup.offsetWidth;
-      popup.classList.add('anim-pop-settle');
-      setTimeout(() => {
-        popup.classList.add('hidden');
-        popup.classList.remove('anim-pop-settle');
-      }, 1080);
-    }
-
-    // =========================================================================
-    // 10. Gameplay Actions
-    // =========================================================================
-    function loadLevel(lv) {
-      const targetLv = Math.max(1, Math.min(LEVELS.length, Number(lv) || 1));
-      state.currentLevel = targetLv;
-      const levelData = LEVELS.find(l => l.level === targetLv) || LEVELS[0];
-      state.activeEraTab = levelData.eraId;
-      state.board = generateCrossword(levelData);
-      state.activeWordId = state.board.words[0].id;
-      state.revealedLetters = {};
-      state.solvedIds = new Set();
-      state.passedIds = new Set();
-      state.usedChoseong = new Set();
-      state.usedFirst = new Set();
-      state.usedLast = new Set();
-      state.sparkleKeys = new Set();
-      state.lastSolvedWord = null;
-      state.wrongFlash = false;
-      state.showChoices = false;
-      state.choiceOptions = [];
-      state.choiceWrongOption = null;
-      state.levelDone = false;
-      state.elapsedSeconds = 0;
-
-      const timerEl = document.getElementById('timer-display');
-      if (timerEl) timerEl.textContent = '00:00';
-
-      closePromotionModal();
-      startTimer();
-      renderAll();
+      // Ensure 1st-person exploration stage is ready and visible
+      state.walkViewVisible = true;
+      renderWalkStage();
       const input = document.getElementById('clue-input');
-      if (input) input.focus();
-    }
-
-    function resetCurrentLevel() { loadLevel(state.currentLevel); }
-
-    function selectWord(wordId) {
-      state.activeWordId = wordId;
-      state.wrongFlash = false;
-      state.showChoices = false;
-      state.choiceOptions = [];
-      state.choiceWrongOption = null;
-      renderActiveClueCard();
-      renderGrid();
-      renderClueLists();
-      const input = document.getElementById('clue-input');
-      if (input) input.focus();
-    }
-
-    function onCellClick(r, c) {
-      const cell = state.board && state.board.cellMap ? state.board.cellMap[`${r},${c}`] : null;
-      if (!cell || !cell.wordIds || cell.wordIds.length === 0) return;
-      if (cell.wordIds.length === 1) selectWord(cell.wordIds[0]);
-      else {
-        const idx = cell.wordIds.indexOf(state.activeWordId);
-        selectWord(idx === -1 ? cell.wordIds[0] : cell.wordIds[(idx + 1) % cell.wordIds.length]);
+      if (input && window.innerWidth >= 1024) {
+        setTimeout(() => input.focus(), 750);
       }
     }
 
-    function toggleMultipleChoices() {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      state.showChoices = !state.showChoices;
-      state.choiceWrongOption = null;
-      if (state.showChoices) state.choiceOptions = buildMultipleChoices(word.answer);
-      renderActiveClueCard();
+    function openIntroScreen() {
+      updateIntroScreenUI();
+      const intro = document.getElementById('intro-screen');
+      if (!intro) return;
+      intro.classList.remove('hidden', 'pointer-events-none');
+      void intro.offsetWidth;
+      intro.classList.remove('opacity-0');
     }
-
-    function selectMultipleChoiceOption(selectedAnswer) {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      const levelData = LEVELS.find(l => l.level === state.currentLevel);
-      if (normalize(selectedAnswer) === normalize(word.answer)) {
-        state.wrongFlash = false;
-        state.showChoices = false;
-        state.choiceWrongOption = null;
-        markWordSolved(word);
-      } else {
-        state.wrongFlash = true;
-        state.choiceWrongOption = selectedAnswer;
-        playWrongThud();
-        addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
-        showToast('오답입니다! 오답노트에 저장되었으니 다른 보기를 골라 보세요.', 'error');
-        renderActiveClueCard();
-        renderClueLists();
-      }
-    }
-
-    function useChoseongHint() {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      state.usedChoseong.add(word.id);
-      renderActiveClueCard();
-      const input = document.getElementById('clue-input');
-      if (input) input.focus();
-    }
-
-    function useFirstLetterHint() {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      const keys = getWordCellKeys(word);
-      state.revealedLetters[keys[0]] = word.chars[0];
-      state.usedFirst.add(word.id);
-      state.sparkleKeys = new Set([keys[0]]);
-      setTimeout(() => state.sparkleKeys.clear(), 800);
-      renderGrid();
-      renderActiveClueCard();
-      const input = document.getElementById('clue-input');
-      if (input) input.focus();
-    }
-
-    function useLastLetterHint() {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      const keys = getWordCellKeys(word);
-      const lastKey = keys[keys.length - 1];
-      state.revealedLetters[lastKey] = word.chars[word.chars.length - 1];
-      state.usedLast.add(word.id);
-      state.sparkleKeys = new Set([lastKey]);
-      setTimeout(() => state.sparkleKeys.clear(), 800);
-      renderGrid();
-      renderActiveClueCard();
-      const input = document.getElementById('clue-input');
-      if (input) input.focus();
-    }
-
-    function passActiveWord() {
-      const word = getActiveWord();
-      if (state.solvedIds.has(word.id)) return;
-      const levelData = LEVELS.find(l => l.level === state.currentLevel);
-      addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
-      state.passedIds.add(word.id);
-      getWordCellKeys(word).forEach((ck, i) => {
-        state.revealedLetters[ck] = word.chars[i];
-      });
-      state.lastSolvedWord = word;
-      state.showChoices = false;
-      state.choiceWrongOption = null;
-      showToast(`'${word.answer}'을(를) 오답노트에 저장하고 넘어갑니다.`, 'info');
-      advanceOrFinishBoard();
-    }
-
-    function submitActiveAnswer() {
-      const input = document.getElementById('clue-input');
-      if (!input) return;
-      const val = normalize(input.value);
-      if (!val) { input.focus(); return; }
-      const word = getActiveWord();
-      const levelData = LEVELS.find(l => l.level === state.currentLevel);
-      if (val === normalize(word.answer)) {
-        state.wrongFlash = false;
-        state.showChoices = false;
-        state.choiceWrongOption = null;
-        markWordSolved(word);
-      } else {
-        state.wrongFlash = true;
-        playWrongThud();
-        addWrongNote(word, state.currentLevel, levelData ? levelData.era : '');
-        showToast('아쉽습니다! 오답노트에 저장되었습니다. 보기 고르기나 힌트를 활용해 보세요.', 'error');
-        renderActiveClueCard();
-        renderClueLists();
-        const fresh = document.getElementById('clue-input');
-        if (fresh) { fresh.value = val; fresh.focus(); fresh.select(); }
-      }
-    }
-
-    function markWordSolved(word) {
-      const keys = getWordCellKeys(word);
-      keys.forEach((ck, i) => { state.revealedLetters[ck] = word.chars[i]; });
-      state.solvedIds.add(word.id);
-      state.passedIds.delete(word.id);
-      state.lastSolvedWord = word;
-      triggerFloatingAnswer(word.answer);
-      playTrumpetFanfare(false);
-      state.sparkleKeys = new Set(keys);
-      burstConfetti();
-      setTimeout(() => state.sparkleKeys.clear(), 850);
-      advanceOrFinishBoard();
-    }
-
-    function advanceOrFinishBoard() {
-      const allHandled = state.board.words.every(w => state.solvedIds.has(w.id) || state.passedIds.has(w.id));
-      if (allHandled) {
-        renderAll();
-        completeLevel();
-        return;
-      }
-      const nextUnhandled = state.board.words.find(w => !state.solvedIds.has(w.id) && !state.passedIds.has(w.id));
-      if (nextUnhandled) state.activeWordId = nextUnhandled.id;
-      renderAll();
-    }
-
-    // =========================================================================
-    // 11. Wrong Answer Notebook Modal Logic
-    // =========================================================================
-    function openWrongNoteModal() {
-      renderWrongNoteList();
-      const modal = document.getElementById('wrong-note-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeWrongNoteModal() {
-      state.activeNoteQuizId = null;
-      const modal = document.getElementById('wrong-note-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function clearAllWrongNotes() {
-      if (wrongNotes.length === 0) return;
-      wrongNotes = [];
-      state.activeNoteQuizId = null;
-      state.activeNoteChoices = {};
-      state.activeNoteShowExp = {};
-      persistWrongNotes();
-      renderWrongNoteList();
-      showToast('오답노트를 모두 비웠습니다.', 'info');
-    }
-
-    function toggleNoteExplanation(noteId) {
-      state.activeNoteShowExp[noteId] = !state.activeNoteShowExp[noteId];
-      renderWrongNoteList();
-    }
-
-    function startNoteRetry(noteId) {
-      const note = wrongNotes.find(n => n.id === noteId);
-      if (!note) return;
-      if (state.activeNoteQuizId === noteId) {
-        state.activeNoteQuizId = null;
-      } else {
-        state.activeNoteQuizId = noteId;
-        state.activeNoteChoices[noteId] = buildMultipleChoices(note.answer);
-      }
-      renderWrongNoteList();
-      const input = document.getElementById(`note-input-${noteId}`);
-      if (input) input.focus();
-    }
-
-    function solveNoteCorrectly(noteId, answerText) {
-      wrongNotes = wrongNotes.filter(n => n.id !== noteId);
-      state.activeNoteQuizId = null;
-      delete state.activeNoteChoices[noteId];
-      delete state.activeNoteShowExp[noteId];
-      persistWrongNotes();
-      playTrumpetFanfare(false);
-      burstConfetti();
-      triggerFloatingAnswer(answerText);
-      showToast(`✨ '${answerText}' 마스터 완료! 오답노트에서 제거되었습니다.`, 'info');
-      renderWrongNoteList();
-    }
-
-    function submitNoteTextAnswer(noteId) {
-      const note = wrongNotes.find(n => n.id === noteId);
-      const input = document.getElementById(`note-input-${noteId}`);
-      if (!note || !input) return;
-      const val = normalize(input.value);
-      if (!val) { input.focus(); return; }
-      if (val === normalize(note.answer)) solveNoteCorrectly(noteId, note.answer);
-      else {
-        playWrongThud();
-        input.classList.add('anim-shake');
-        setTimeout(() => input.classList.remove('anim-shake'), 380);
-        showToast('정답이 아닙니다. 아래 4지선다 보기를 선택해 보세요.', 'error');
-        input.focus();
-        input.select();
-      }
-    }
-
-    function submitNoteChoiceAnswer(noteId, picked) {
-      const note = wrongNotes.find(n => n.id === noteId);
-      if (!note) return;
-      if (normalize(picked) === normalize(note.answer)) solveNoteCorrectly(noteId, note.answer);
-      else {
-        playWrongThud();
-        showToast('오답입니다. 다시 골라 보세요!', 'error');
-      }
-    }
-
-    function renderWrongNoteList() {
-      const listEl = document.getElementById('wrong-note-list');
-      if (!listEl) return;
-      if (wrongNotes.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-8 text-center">
-            <div class="text-3xl">🎉</div>
-            <p class="mt-2 text-sm font-extrabold text-amber-300">오답노트가 비어 있습니다!</p>
-            <p class="mt-1 text-xs text-slate-400">틀리거나 패스한 문제가 생기면 이곳에 자동으로 모입니다.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = wrongNotes.map(n => {
-        const showExp = !!state.activeNoteShowExp[n.id];
-        const isRetrying = state.activeNoteQuizId === n.id;
-        const choices = state.activeNoteChoices[n.id] || [];
-        return `
-          <div class="rounded-2xl border border-slate-700 bg-slate-800/85 p-4 shadow-md">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">Lv.${n.level}</span>
-                <span class="rounded-full bg-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-200">${n.era}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleNoteExplanation('${n.id}')" class="rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-900">
-                  ${showExp ? '해설 숨기기' : '해설 보기'}
-                </button>
-                <button type="button" onclick="startNoteRetry('${n.id}')" class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-400">
-                  ${isRetrying ? '닫기' : '다시 풀기'}
-                </button>
-              </div>
-            </div>
-            <p class="text-sm font-bold leading-relaxed text-white">${n.clue}</p>
-
-            ${showExp ? `
-              <div class="mt-2.5 rounded-xl border border-emerald-500/30 bg-emerald-950/50 p-2.5 text-xs text-emerald-100">
-                <div class="font-extrabold text-amber-300">정답: ${n.answer}</div>
-                <p class="mt-0.5 leading-relaxed">${n.explanation}</p>
-              </div>
-            ` : ''}
-
-            ${isRetrying ? `
-              <div class="mt-3 rounded-xl border border-amber-400/50 bg-slate-900/90 p-3">
-                <div class="flex gap-2">
-                  <input
-                    id="note-input-${n.id}"
-                    type="text"
-                    autocomplete="off"
-                    placeholder="직접 입력 (${Array.from(n.answer).length}글자)"
-                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitNoteTextAnswer('${n.id}'); }"
-                    class="flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400"
-                  />
-                  <button type="button" onclick="submitNoteTextAnswer('${n.id}')" class="rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-amber-300">확인</button>
-                </div>
-                <div class="mt-2.5 text-[11px] font-bold text-slate-400">또는 보기 고르기 (4지선다):</div>
-                <div class="mt-1.5 grid grid-cols-2 gap-1.5">
-                  ${choices.map(opt => `
-                    <button type="button" onclick="submitNoteChoiceAnswer('${n.id}', '${opt.replace(/'/g, "\\'")}')" class="rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-extrabold text-amber-200 transition hover:border-amber-400 hover:bg-slate-700 active:scale-95">
-                      ${opt}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 12. Level Complete & Rank Promotion + Era-Tabbed 100-Level Modal
-    // =========================================================================
-    function completeLevel() {
-      state.levelDone = true;
-      const lv = state.currentLevel;
-      const rankTitle = RANKS[lv - 1] || RANKS[RANKS.length - 1];
-
-      const prevBest = saved.clearedLevels[lv] ? saved.clearedLevels[lv].bestTime : null;
-      saved.clearedLevels[lv] = {
-        bestTime: prevBest === null ? state.elapsedSeconds : Math.min(prevBest, state.elapsedSeconds)
-      };
-      saved.currentRank = rankTitle;
-      if (lv < LEVELS.length && saved.unlockedLevel < lv + 1) saved.unlockedLevel = lv + 1;
-      persist();
-      renderAll();
-
-      const levelData = LEVELS.find(l => l.level === lv);
-      document.getElementById('promo-level-label').textContent = `Lv.${lv} (${levelData.title}) 통과!`;
-      document.getElementById('promo-rank-title').textContent = rankTitle;
-      document.getElementById('promo-time-text').textContent = `소요 시간 ${formatTime(state.elapsedSeconds)}`;
-
-      const nextBtn = document.getElementById('promo-next-btn');
-      nextBtn.textContent = lv >= LEVELS.length ? 'Lv.1부터 다시 도전 →' : `Lv.${lv + 1} 다음 레벨 도전 →`;
-
-      document.getElementById('promo-summary-list').innerHTML = state.board.words.map(w => `
-        <div class="rounded-xl border border-amber-200 bg-white p-2.5">
-          <div class="text-xs font-extrabold text-slate-900">✨ ${w.answer}</div>
-          <p class="mt-0.5 text-[11px] leading-snug text-slate-600">${w.explanation}</p>
-        </div>
-      `).join('');
-
-      const modal = document.getElementById('promotion-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      playTrumpetFanfare(true);
-      burstConfetti();
-    }
-
-    function closePromotionModal() {
-      const modal = document.getElementById('promotion-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function goNextLevel() {
-      closePromotionModal();
-      loadLevel(state.currentLevel >= LEVELS.length ? 1 : state.currentLevel + 1);
-    }
-
-    function openLevelModal() {
-      renderEraTabs();
-      renderLevelGrid();
-      const modal = document.getElementById('level-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeLevelModal() {
-      const modal = document.getElementById('level-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function selectEraTab(eraId) {
-      state.activeEraTab = eraId;
-      renderEraTabs();
-      renderLevelGrid();
-    }
-
-    function renderEraTabs() {
-      const el = document.getElementById('era-tabs');
-      if (!el) return;
-      el.innerHTML = ERA_GROUPS.map(g => {
-        const isActive = g.id === state.activeEraTab;
-        return `
-          <button
-            type="button"
-            onclick="selectEraTab('${g.id}')"
-            class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
-              isActive
-                ? 'bg-amber-400 text-slate-950 shadow-sm'
-                : 'border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }"
-          >
-            ${g.name} (${g.range[0]}~${g.range[1]})
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderLevelGrid() {
-      const grid = document.getElementById('level-grid');
-      if (!grid) return;
-      const group = ERA_GROUPS.find(g => g.id === state.activeEraTab) || ERA_GROUPS[0];
-      const list = LEVELS.filter(l => l.level >= group.range[0] && l.level <= group.range[1]);
-      grid.innerHTML = list.map(l => {
-        const isUnlocked = l.level <= saved.unlockedLevel;
-        const isCurrent = l.level === state.currentLevel;
-        const clearedInfo = saved.clearedLevels[l.level];
-        const isCleared = !!clearedInfo;
-        const rankName = RANKS[l.level - 1];
-
-        return `
-          <button
-            type="button"
-            ${isUnlocked ? `onclick="closeLevelModal(); loadLevel(${l.level});"` : 'disabled'}
-            class="flex flex-col rounded-2xl border-2 p-2.5 text-left transition ${
-              isCurrent
-                ? 'border-amber-400 bg-amber-400/20 text-white'
-                : isCleared
-                  ? 'border-emerald-500/50 bg-emerald-950/40 text-emerald-100 hover:bg-emerald-900/50'
-                  : isUnlocked
-                    ? 'border-slate-700 bg-slate-800/80 text-slate-100 hover:border-amber-400/60'
-                    : 'cursor-not-allowed border-slate-800 bg-slate-900/60 text-slate-500 opacity-60'
-            }"
-          >
-            <div class="mb-1 flex items-center justify-between">
-              <span class="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">Lv.${l.level}</span>
-              <span class="text-xs">${isCleared ? '⭐' : isUnlocked ? '🔓' : '🔒'}</span>
-            </div>
-            <div class="text-xs font-extrabold leading-tight">${l.title}</div>
-            <div class="mt-1 text-[10px] font-semibold text-amber-300/90">${rankName}</div>
-            ${!l.isReal ? '<div class="mt-0.5 text-[9px] text-slate-400">[확장 슬롯]</div>' : ''}
-            ${isCleared ? `<div class="mt-0.5 text-[10px] font-bold text-emerald-300">최고 ${formatTime(clearedInfo.bestTime)}</div>` : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 13. Rendering
-    // =========================================================================
-    function renderHeaderAndBanner() {
-      const levelData = LEVELS.find(l => l.level === state.currentLevel);
-      const clearedCount = Object.keys(saved.clearedLevels).length;
-
-      document.getElementById('header-level-num').textContent = state.currentLevel;
-      document.getElementById('header-cleared-count').textContent = `${clearedCount}/${LEVELS.length}`;
-      document.getElementById('header-rank-badge').textContent = saved.currentRank;
-      document.getElementById('level-subtitle').textContent = `Lv.${levelData.level} · ${levelData.title} (${levelData.era})`;
-
-      const doneCount = state.solvedIds.size + state.passedIds.size;
-      const total = state.board.words.length;
-      document.getElementById('progress-text').textContent = `${doneCount} / ${total} 해결`;
-      document.getElementById('progress-bar').style.width = `${Math.round((doneCount / total) * 100)}%`;
-
-      const visual = getEraVisual(levelData.eraId);
-      document.getElementById('era-banner').innerHTML = `
-        <div class="relative h-full w-full ${visual.bg}">
-          ${visual.svg}
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
-          <div class="absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
-            <div>
-              <div class="text-[10px] font-bold tracking-wide text-amber-300">${levelData.era}</div>
-              <div class="font-serif-kr text-sm font-black sm:text-base">${levelData.title}</div>
-            </div>
-            <span class="hidden rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[10px] font-semibold text-slate-200 sm:inline-block">${visual.caption}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderGrid() {
-      const { rows, cols, cellMap } = state.board;
-      const activeKeys = new Set(getWordCellKeys(getActiveWord()));
-      const gridEl = document.getElementById('crossword-grid');
-      gridEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
-      document.getElementById('grid-stats-badge').textContent = `${cols}×${rows} · ${state.board.words.length}단어`;
-
-      let html = '';
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const ck = `${r},${c}`;
-          const cell = cellMap[ck];
-          if (!cell) { html += `<div class="cw-cell rounded bg-amber-900/10"></div>`; continue; }
-          const letter = state.revealedLetters[ck] || '';
-          const isActive = activeKeys.has(ck);
-          const isSolved = cell.wordIds.every(wid => state.solvedIds.has(wid) || state.passedIds.has(wid));
-          const isSparkle = state.sparkleKeys.has(ck);
-
-          const cls = isSparkle
-            ? 'anim-cell-sparkle border-amber-400 text-slate-950'
-            : isActive
-              ? 'border-amber-500 bg-amber-100 text-slate-950 ring-2 ring-amber-300'
-              : isSolved
-                ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
-                : 'border-amber-700/35 bg-white text-slate-900 hover:bg-amber-50';
-
-          const badge = cell.numbers.length
-            ? `<span class="absolute left-0.5 top-0 text-[8px] font-extrabold leading-none text-amber-700/90">${cell.numbers[0]}</span>`
-            : '';
-
-          html += `
-            <button type="button" onclick="onCellClick(${r}, ${c})" class="cw-cell relative flex items-center justify-center rounded-md border font-black shadow-2xs transition active:scale-95 ${cls}">
-              ${badge}
-              <span>${letter}</span>
-            </button>
-          `;
-        }
-      }
-      gridEl.innerHTML = html;
-    }
-
-    function renderActiveClueCard() {
-      const bar = document.getElementById('active-clue-bar');
-      const word = getActiveWord();
-      const isSolved = state.solvedIds.has(word.id) || state.passedIds.has(word.id);
-      const usedChoseong = state.usedChoseong.has(word.id);
-      const usedFirst = state.usedFirst.has(word.id);
-      const usedLast = state.usedLast.has(word.id);
-      const isSingle = word.chars.length === 1;
-      const dirLabel = word.direction === 'across' ? '가로' : '세로';
-      const dirBadge = word.direction === 'across' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950';
-
-      bar.className = `parchment-card rounded-2xl border-2 p-4 sm:p-5 ${
-        state.wrongFlash ? 'anim-shake border-rose-500' : isSolved ? 'border-emerald-500' : 'border-amber-400'
-      }`;
-
-      bar.innerHTML = `
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${dirBadge}">${word.num}번 ${dirLabel}</span>
-            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">${word.chars.length}글자</span>
-          </div>
-          ${isSolved ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800">✅ 해결 완료</span>' : ''}
-        </div>
-
-        <p class="text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${word.clue}</p>
-
-        ${usedChoseong && !isSolved ? `
-          <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-900">
-            <span>초성 힌트:</span>
-            <span class="tracking-widest">${getChoseong(word.answer)}</span>
-          </div>
-        ` : ''}
-
-        ${!isSolved ? `
-          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input
-              id="clue-input"
-              type="text"
-              autocomplete="off"
-              placeholder="정답 입력 (${word.chars.length}글자)"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitActiveAnswer(); }"
-              class="flex-1 rounded-xl border-2 border-amber-300 bg-white px-4 py-2.5 text-base font-bold text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
-            />
-            <button type="button" onclick="submitActiveAnswer()" class="shrink-0 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 px-6 py-2.5 text-sm font-black text-slate-950 shadow-sm transition hover:from-amber-300 hover:to-amber-400 active:scale-95">
-              정답 확인
-            </button>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="toggleMultipleChoices()" class="rounded-lg border border-sky-400 bg-sky-50 px-3 py-1.5 text-xs font-extrabold text-sky-900 transition hover:bg-sky-100">
-                ${state.showChoices ? '📝 보기 닫기' : '📝 보기 고르기'}
-              </button>
-              <button type="button" onclick="useChoseongHint()" ${usedChoseong ? 'disabled' : ''} class="rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-900 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-55">
-                ${usedChoseong ? '💡 초성 표시됨' : '💡 초성 힌트'}
-              </button>
-              <button type="button" onclick="useFirstLetterHint()" ${usedFirst ? 'disabled' : ''} class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-55">
-                ${usedFirst ? `첫 글자: ${word.chars[0]}` : '첫 글자 보기'}
-              </button>
-              <button type="button" onclick="useLastLetterHint()" ${usedLast || isSingle ? 'disabled' : ''} class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-55">
-                ${isSingle ? '끝 글자 없음' : usedLast ? `끝 글자: ${word.chars[word.chars.length - 1]}` : '끝 글자 보기'}
-              </button>
-            </div>
-            <button type="button" onclick="passActiveWord()" class="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
-              패스(건너뛰기)
-            </button>
-          </div>
-
-          ${state.showChoices && state.choiceOptions.length > 0 ? `
-            <div class="mt-3 rounded-xl border border-sky-300 bg-sky-50/70 p-3">
-              <div class="mb-2 text-xs font-extrabold text-sky-900">📝 아래 4개의 보기 중 정답을 고르세요:</div>
-              <div class="grid grid-cols-2 gap-2">
-                ${state.choiceOptions.map(opt => {
-                  const isWrongPick = state.choiceWrongOption === opt;
-                  return `
-                    <button type="button" onclick="selectMultipleChoiceOption('${opt.replace(/'/g, "\\'")}')" class="rounded-xl border-2 px-3 py-2.5 text-sm font-black shadow-2xs transition active:scale-95 ${
-                      isWrongPick ? 'anim-shake border-rose-400 bg-rose-100 text-rose-800' : 'border-sky-300 bg-white text-slate-900 hover:border-amber-400 hover:bg-amber-50'
-                    }">
-                      ${opt}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-        ` : `
-          <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-900">
-            ✨ 정답 확인 완료: <span class="font-black">${word.answer}</span>
-          </div>
-        `}
-      `;
-    }
-
-    function renderExplanationCard() {
-      const el = document.getElementById('explanation-card');
-      if (!state.lastSolvedWord) { el.classList.add('hidden'); return; }
-      const w = state.lastSolvedWord;
-      const levelData = LEVELS.find(l => l.level === state.currentLevel);
-      el.classList.remove('hidden');
-      el.classList.add('anim-fade-up');
-      el.innerHTML = `
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-lg bg-emerald-500/25 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">정답 해설 & 부연설명</span>
-            <span class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">${levelData.era}</span>
-          </div>
-          <button type="button" onclick="state.lastSolvedWord=null; renderExplanationCard();" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:bg-slate-700">닫기</button>
-        </div>
-        <div class="font-serif-kr text-xl font-black text-amber-300">✨ ${w.answer}</div>
-        <p class="mt-1.5 text-sm leading-relaxed text-emerald-50">${w.explanation}</p>
-        <p class="mt-2 border-t border-emerald-500/25 pt-2 text-xs text-slate-300">
-          <span class="font-bold text-emerald-300">원본 문제 요약:</span> ${w.clue}
-        </p>
-      `;
-    }
-
-    function renderClueLists() {
-      const across = state.board.words.filter(w => w.direction === 'across');
-      const down = state.board.words.filter(w => w.direction === 'down');
-      document.getElementById('across-count').textContent = `${across.length}개`;
-      document.getElementById('down-count').textContent = `${down.length}개`;
-
-      const renderItems = (list) => list.length === 0
-        ? `<p class="py-3 text-center text-sm font-medium text-slate-500">해당 방향 열쇠가 없습니다.</p>`
-        : list.map(w => {
-          const isActive = w.id === state.activeWordId;
-          const isSolved = state.solvedIds.has(w.id) || state.passedIds.has(w.id);
-          return `
-            <button type="button" onclick="selectWord('${w.id}')" class="w-full rounded-xl border px-3.5 py-2.5 text-left transition ${
-              isActive ? 'border-amber-400 bg-amber-400/20 text-white' : isSolved ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200/85' : 'border-slate-700/70 bg-slate-800/70 text-slate-100 hover:bg-slate-800'
-            }">
-              <div class="flex items-center justify-between gap-2 text-base">
-                <span class="font-extrabold ${isSolved ? 'line-through text-emerald-300' : 'text-amber-200'}">${w.num}. ${isSolved ? w.answer : `${w.chars.length}글자`}</span>
-              </div>
-              <p class="mt-1 text-base leading-snug text-slate-200">${w.clue}</p>
-            </button>
-          `;
-        }).join('');
-
-      document.getElementById('clues-across').innerHTML = renderItems(across);
-      document.getElementById('clues-down').innerHTML = renderItems(down);
-    }
-
-    function renderAll() {
-      renderHeaderAndBanner();
-      renderGrid();
-      renderActiveClueCard();
-      renderExplanationCard();
-      renderClueLists();
-    }
-
+    // ... existing code ...
     // Boot
     updateSoundButton();
+    updateBgmButton();
     updateWrongNoteBadge();
     loadLevel(Math.min(saved.unlockedLevel, LEVELS.length));
+    updateIntroScreenUI();
   </script>
 </body>
 </html>
